@@ -3,175 +3,358 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OSINT Toolkit</title>
+  <title>OSINT Toolkit — Passive Intelligence Dashboard</title>
+  <!-- Local Fonts & Styles -->
   <link rel="stylesheet" href="/static/css/fonts.css">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      background-color: #0b0f19;
-      color: #e2e8f0;
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-    .container {
-      max-width: 680px;
-      width: 100%;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 16px;
-      padding: 2.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.35rem 0.85rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #10b981;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 9999px;
-      margin-bottom: 1.25rem;
-    }
-    h1 {
-      font-size: 2.25rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 0.75rem;
-    }
-    p.subtitle {
-      color: #94a3b8;
-      font-size: 1.05rem;
-      margin-bottom: 2rem;
-      line-height: 1.6;
-    }
-    .status-card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 2rem;
-      text-align: left;
-      font-size: 0.92rem;
-      border: 1px solid #334155;
-    }
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.4rem 0;
-      border-bottom: 1px solid #283548;
-    }
-    .status-row:last-child {
-      border-bottom: none;
-    }
-    .status-label {
-      color: #94a3b8;
-    }
-    .status-val {
-      font-family: monospace;
-      color: #38bdf8;
-      font-weight: 600;
-    }
-    .font-sample {
-      margin-top: 1.5rem;
-      padding: 1rem;
-      background: #0f172a;
-      border-radius: 8px;
-      border: 1px dashed #334155;
-    }
-    .font-sample h3 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      color: #64748b;
-      margin-bottom: 0.5rem;
-    }
-    .font-sample p {
-      font-family: var(--font-devanagari);
-      font-size: 1.1rem;
-      color: #f1f5f9;
-      line-height: 1.7;
-    }
-    .actions {
-      margin-top: 2rem;
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-    }
-    .btn {
-      display: inline-block;
-      padding: 0.65rem 1.25rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-    }
-    .btn-primary {
-      background: #3b82f6;
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: #2563eb;
-    }
-    .btn-secondary {
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid #334155;
-    }
-    .btn-secondary:hover {
-      background: #334155;
-      color: #ffffff;
-    }
-  </style>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- Local Alpine.js -->
+  <script defer src="/static/js/alpine.min.js"></script>
+  <script src="/static/js/app.js"></script>
 </head>
-<body>
-  <div class="container">
-    <div class="badge">Phase 0 Ready</div>
-    <h1>OSINT Toolkit</h1>
-    <p class="subtitle">A localhost-only, passive OSINT dashboard supporting English, Hindi (हिन्दी), and Marathi (मराठी).</p>
+<body x-data="osintApp">
 
-    <div class="status-card">
-      <div class="status-row">
-        <span class="status-label">Environment:</span>
-        <span class="status-val">127.0.0.1:8000</span>
+  <!-- ============================================================
+       App Header
+       ============================================================ -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon">⚡</div>
+        <h1 class="brand-title">osint-toolkit</h1>
+        <span class="brand-badge">Localhost</span>
       </div>
-      <div class="status-row">
-        <span class="status-label">Framework:</span>
-        <span class="status-val">FastAPI + Uvicorn</span>
+
+      <div class="header-actions">
+        <!-- Language Switcher -->
+        <div class="lang-switcher">
+          <button class="lang-btn" :class="{ 'active': currentLang === 'en' }" @click="setLanguage('en')">EN</button>
+          <button class="lang-btn" :class="{ 'active': currentLang === 'hi' }" @click="setLanguage('hi')">हिं</button>
+          <button class="lang-btn" :class="{ 'active': currentLang === 'mr' }" @click="setLanguage('mr')">मरा</button>
+        </div>
+
+        <!-- Disclaimer / Legal Info Button -->
+        <button class="btn-icon-ghost" @click="showDisclaimer = true">
+          <span>⚖</span>
+          <span>Disclaimer</span>
+        </button>
       </div>
-      <div class="status-row">
-        <span class="status-label">Local Fonts:</span>
-        <span class="status-val">Inter, Noto Sans Devanagari, Mukta</span>
-      </div>
-      <div class="status-row">
-        <span class="status-label">Status:</span>
-        <span class="status-val" style="color:#10b981;">Online & Running</span>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Main Content
+       ============================================================ -->
+  <main class="main-content">
+    
+    <!-- Hero / Category Controls -->
+    <div class="hero-section">
+      <div class="controls-bar">
+        
+        <!-- Category Tab Bar -->
+        <div class="category-tabs">
+          <button class="tab-btn" :class="{ 'active': activeTab === 'domain' }" @click="switchTab('domain')">
+            <span>🌐</span>
+            <span>Domain / IP</span>
+          </button>
+          <button class="tab-btn" :class="{ 'active': activeTab === 'person' }" @click="switchTab('person')">
+            <span>👤</span>
+            <span>Person</span>
+          </button>
+          <button class="tab-btn" :class="{ 'active': activeTab === 'email' }" @click="switchTab('email')">
+            <span>✉</span>
+            <span>Email</span>
+          </button>
+          <button class="tab-btn" :class="{ 'active': activeTab === 'phone' }" @click="switchTab('phone')">
+            <span>📱</span>
+            <span>Phone</span>
+          </button>
+          <button class="tab-btn" :class="{ 'active': activeTab === 'all' }" @click="switchTab('all')">
+            <span>⚡</span>
+            <span>All Tools</span>
+          </button>
+        </div>
+
+        <!-- Tool Search Filter -->
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search tools..." 
+            x-model="searchQuery"
+          >
+        </div>
       </div>
     </div>
 
-    <div class="font-sample">
-      <h3>Devanagari Font Rendering Test</h3>
-      <p>मराठी: निष्क्रीय ओसिंट टूलकिट स्थानिक पातळीवर कार्यरत आहे.</p>
-      <p>हिन्दी: निष्क्रिय ओसिंट टूलकिट स्थानीय रूप से सक्रिय है।</p>
+    <!-- Tool Card Grid -->
+    <div class="tool-grid">
+      <template x-for="tool in filteredTools" :key="tool.id">
+        <div class="tool-card">
+          
+          <!-- Card Header -->
+          <div class="card-header">
+            <img :src="tool.logo" :alt="tool.name" class="tool-logo-img">
+            <div class="card-meta">
+              <div class="tool-title-row">
+                <span class="tool-name" x-text="tool.name"></span>
+                <span 
+                  :class="tool.installed ? 'tag-installed' : 'tag-candidate'"
+                  x-text="tool.installed ? 'Installed' : 'Candidate'"
+                ></span>
+              </div>
+              <span class="tool-category-badge" x-text="tool.category"></span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="tool-desc" x-text="tool.description"></p>
+
+          <!-- Input Row (Input + ⓘ + 🔍) -->
+          <div class="card-input-row">
+            <input 
+              type="text" 
+              class="card-input" 
+              :placeholder="tool.placeholder"
+              x-model="inputs[tool.id]"
+              @keydown.enter="runTool(tool.id)"
+            >
+            <button class="btn-info" title="Tool Information" @click="openModal(tool)">
+              ⓘ
+            </button>
+            <button 
+              class="btn-run" 
+              :disabled="results[tool.id]?.state === 'running'"
+              @click="runTool(tool.id)"
+            >
+              <template x-if="results[tool.id]?.state === 'running'">
+                <div class="spinner"></div>
+              </template>
+              <template x-if="results[tool.id]?.state !== 'running'">
+                <span>🔍</span>
+              </template>
+              <span x-text="results[tool.id]?.state === 'running' ? 'Running' : 'Run'"></span>
+            </button>
+          </div>
+
+          <!-- Result Panel Component (Expandable) -->
+          <template x-if="results[tool.id] && results[tool.id].state !== 'idle'">
+            <div class="result-panel">
+              <div class="result-panel-header">
+                <div class="result-status-group">
+                  <span 
+                    class="badge-status"
+                    :class="{
+                      'status-running': results[tool.id].state === 'running',
+                      'status-success': results[tool.id].state === 'success',
+                      'status-error': results[tool.id].state === 'error'
+                    }"
+                    x-text="results[tool.id].state"
+                  ></span>
+                  <span class="result-timer" x-text="results[tool.id].duration + 's'"></span>
+                </div>
+
+                <!-- Toggle Raw View -->
+                <button 
+                  class="btn-action-sm" 
+                  @click="results[tool.id].showRaw = !results[tool.id].showRaw"
+                  x-text="results[tool.id].showRaw ? 'Table View' : 'Raw Output'"
+                ></button>
+              </div>
+
+              <!-- Structured Findings View -->
+              <template x-if="!results[tool.id].showRaw">
+                <div class="result-findings-list">
+                  <template x-for="(finding, idx) in results[tool.id].findings" :key="idx">
+                    <div class="finding-row">
+                      <span class="finding-label" x-text="finding.label"></span>
+                      <span class="finding-value" x-text="finding.value"></span>
+                    </div>
+                  </template>
+                  <template x-if="results[tool.id].state === 'running'">
+                    <div class="finding-row" style="color:#94a3b8; justify-content:center;">
+                      Querying passive data sources...
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <!-- Raw Terminal Output View -->
+              <template x-if="results[tool.id].showRaw">
+                <pre class="raw-output-box" x-text="results[tool.id].raw"></pre>
+              </template>
+
+              <!-- Action Toolbar -->
+              <div class="result-actions-bar">
+                <button 
+                  class="btn-action-sm" 
+                  :class="results[tool.id].addedToReport ? 'btn-action-added' : 'btn-action-primary'"
+                  :disabled="results[tool.id].state !== 'success' || results[tool.id].addedToReport"
+                  @click="addToReport(tool.id)"
+                >
+                  <span x-text="results[tool.id].addedToReport ? '✔ Added to Report' : '➕ Add to Report'"></span>
+                </button>
+                
+                <button class="btn-action-sm" @click="copyResult(tool.id)">
+                  <span x-text="copyFeedback === tool.id ? '✔ Copied!' : '📋 Copy'"></span>
+                </button>
+
+                <button class="btn-action-sm" @click="clearResult(tool.id)">
+                  <span>✖ Clear</span>
+                </button>
+              </div>
+            </div>
+          </template>
+
+        </div>
+      </template>
     </div>
 
-    <div class="actions">
-      <a href="/api/health" class="btn btn-primary" target="_blank">API Health Status</a>
-      <a href="/docs" class="btn btn-secondary" target="_blank">Swagger API Docs</a>
+  </main>
+
+  <!-- ============================================================
+       Floating "Report (n)" Button
+       ============================================================ -->
+  <button 
+    class="floating-report-btn" 
+    @click="showReportDrawer = true"
+    x-show="reportItems.length > 0"
+    x-transition
+  >
+    <span>📊 Report</span>
+    <span class="report-badge-count" x-text="reportItems.length"></span>
+  </button>
+
+  <!-- ============================================================
+       Report Basket Slide-over Drawer
+       ============================================================ -->
+  <div 
+    class="drawer-backdrop" 
+    x-show="showReportDrawer" 
+    x-transition.opacity
+    @click.self="showReportDrawer = false"
+  >
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 style="font-weight:700; font-size:1.15rem;">Selected Findings for Report</h3>
+        <button class="btn-close" @click="showReportDrawer = false">×</button>
+      </div>
+
+      <div class="drawer-body">
+        <template x-if="isReportEmpty">
+          <p style="color:#64748b; text-align:center; margin-top:2rem;">
+            No tool findings added to report yet. Run a tool and click "Add to Report".
+          </p>
+        </template>
+
+        <template x-for="(item, idx) in reportItems" :key="idx">
+          <div class="report-item-card">
+            <div class="report-item-header">
+              <span class="report-item-title" x-text="item.toolName"></span>
+              <button class="btn-remove-item" @click="removeReportItem(idx)">Remove</button>
+            </div>
+            <div class="report-item-input" x-text="'Target: ' + item.input"></div>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.35rem;" x-text="item.findings.length + ' findings collected at ' + item.timestamp"></div>
+          </div>
+        </template>
+      </div>
+
+      <div class="drawer-footer">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.85rem; color:#94a3b8;" x-text="reportItems.length + ' item(s) selected'"></span>
+          <button class="btn-remove-item" @click="clearReport()" x-show="!isReportEmpty">Clear All</button>
+        </div>
+        <button class="btn-run" style="justify-content:center; padding:0.75rem;" :disabled="isReportEmpty" @click="alert('Report export engine will be connected in Phase 5!')">
+          Export Report (PDF / Word)
+        </button>
+      </div>
     </div>
   </div>
+
+  <!-- ============================================================
+       Tool ⓘ Details Modal
+       ============================================================ -->
+  <div 
+    class="modal-backdrop" 
+    x-show="activeModal !== null" 
+    x-transition.opacity
+    @click.self="closeModal()"
+  >
+    <template x-if="activeModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <img :src="activeModal.logo" :alt="activeModal.name" style="width:36px; height:36px; border-radius:8px;">
+            <div>
+              <h3 class="modal-title" x-text="activeModal.name"></h3>
+              <span style="font-size:0.75rem; color:#38bdf8;" x-text="'Category: ' + activeModal.category"></span>
+            </div>
+          </div>
+          <button class="btn-close" @click="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          <h4>Overview</h4>
+          <p x-text="activeModal.details"></p>
+
+          <h4>Input Format</h4>
+          <p>Target parameter example: <code class="modal-code" x-text="activeModal.placeholder"></code></p>
+
+          <h4>Methodology & Safety</h4>
+          <p>This tool performs strictly <strong>passive</strong> queries against public registries or search endpoints. It does not exploit, port scan, or alert the target entity.</p>
+
+          <h4>License & Source Repository</h4>
+          <p>License: <strong x-text="activeModal.license"></strong></p>
+          <div class="modal-code">
+            <a :href="activeModal.repo" target="_blank" style="color:#60a5fa; text-decoration:none;" x-text="activeModal.repo"></a>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- ============================================================
+       Disclaimer & Ethics Modal
+       ============================================================ -->
+  <div 
+    class="modal-backdrop" 
+    x-show="showDisclaimer" 
+    x-transition.opacity
+    @click.self="showDisclaimer = false"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Ethical Use & Legal Disclaimer</h3>
+        <button class="btn-close" @click="showDisclaimer = false">×</button>
+      </div>
+      <div class="modal-body">
+        <h4>Lawful & Ethical OSINT</h4>
+        <p>This toolkit is designed solely for defensive cybersecurity, authorized investigative research, educational purposes, and lawful passive intelligence gathering.</p>
+        
+        <h4>Passive-Only Guarantee</h4>
+        <p>All integrated tools only query publicly available records (WHOIS, DNS, public registries, search engines). No target network is ever probed, port-scanned, brute-forced, or attacked.</p>
+
+        <h4>Privacy & Compliance</h4>
+        <p>Users must comply with all applicable local and international privacy regulations, including India's <strong>Digital Personal Data Protection (DPDP) Act 2023</strong>. Do not use this tool for harassment, stalking, or unlawful surveillance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       App Footer
+       ============================================================ -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div>
+        <span>OSINT Toolkit &copy; 2026 &bull; Localhost passive intelligence</span>
+      </div>
+      <div class="footer-links">
+        <a href="#" class="footer-link" @click.prevent="showDisclaimer = true">Disclaimer & Ethics</a>
+        <a href="/api/health" class="footer-link" target="_blank">Health API</a>
+        <a href="/docs" class="footer-link" target="_blank">API Docs</a>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>

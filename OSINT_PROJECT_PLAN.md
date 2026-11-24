@@ -317,11 +317,11 @@ All tools output this same shape, so **the report generator never needs to know 
 - [x] Download and place local fonts
 
 ### Phase 1 — UI Shell (2–3 days)
-- [ ] Dark theme layout, header, footer, gradient title
-- [ ] Category tab bar (Person, Email, Phone, Domain)
-- [ ] Reusable tool card component (logo, input, ⓘ, 🔍)
-- [ ] Result panel component (loading, success, error)
-- [ ] Responsive layout
+- [x] Dark theme layout, header, footer, gradient title
+- [x] Category tab bar (Person, Email, Phone, Domain)
+- [x] Reusable tool card component (logo, input, ⓘ, 🔍)
+- [x] Result panel component (loading, success, error)
+- [x] Responsive layout
 
 ### Phase 2 — i18n (1–2 days)
 - [ ] en/hi/mr JSON files + switcher
