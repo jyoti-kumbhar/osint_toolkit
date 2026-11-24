@@ -20,8 +20,8 @@
     <div class="header-container">
       <div class="brand-wrapper">
         <div class="brand-icon">⚡</div>
-        <h1 class="brand-title">osint-toolkit</h1>
-        <span class="brand-badge">Localhost</span>
+        <h1 class="brand-title" x-text="t('brand.title', 'osint-toolkit')"></h1>
+        <span class="brand-badge" x-text="t('brand.badge', 'Localhost')"></span>
       </div>
 
       <div class="header-actions">
@@ -35,7 +35,7 @@
         <!-- Disclaimer / Legal Info Button -->
         <button class="btn-icon-ghost" @click="showDisclaimer = true">
           <span>⚖</span>
-          <span>Disclaimer</span>
+          <span x-text="t('nav.disclaimer', 'Disclaimer')"></span>
         </button>
       </div>
     </div>
@@ -54,23 +54,23 @@
         <div class="category-tabs">
           <button class="tab-btn" :class="{ 'active': activeTab === 'domain' }" @click="switchTab('domain')">
             <span>🌐</span>
-            <span>Domain / IP</span>
+            <span x-text="t('tabs.domain', 'Domain / IP')"></span>
           </button>
           <button class="tab-btn" :class="{ 'active': activeTab === 'person' }" @click="switchTab('person')">
             <span>👤</span>
-            <span>Person</span>
+            <span x-text="t('tabs.person', 'Person')"></span>
           </button>
           <button class="tab-btn" :class="{ 'active': activeTab === 'email' }" @click="switchTab('email')">
             <span>✉</span>
-            <span>Email</span>
+            <span x-text="t('tabs.email', 'Email')"></span>
           </button>
           <button class="tab-btn" :class="{ 'active': activeTab === 'phone' }" @click="switchTab('phone')">
             <span>📱</span>
-            <span>Phone</span>
+            <span x-text="t('tabs.phone', 'Phone')"></span>
           </button>
           <button class="tab-btn" :class="{ 'active': activeTab === 'all' }" @click="switchTab('all')">
             <span>⚡</span>
-            <span>All Tools</span>
+            <span x-text="t('tabs.all', 'All Tools')"></span>
           </button>
         </div>
 
@@ -80,7 +80,7 @@
           <input 
             type="text" 
             class="search-input" 
-            placeholder="Search tools..." 
+            :placeholder="t('search.placeholder', 'Search tools...')" 
             x-model="searchQuery"
           >
         </div>
@@ -100,7 +100,7 @@
                 <span class="tool-name" x-text="tool.name"></span>
                 <span 
                   :class="tool.installed ? 'tag-installed' : 'tag-candidate'"
-                  x-text="tool.installed ? 'Installed' : 'Candidate'"
+                  x-text="tool.installed ? t('card.installed', 'Installed') : t('card.candidate', 'Candidate')"
                 ></span>
               </div>
               <span class="tool-category-badge" x-text="tool.category"></span>
@@ -119,7 +119,7 @@
               x-model="inputs[tool.id]"
               @keydown.enter="runTool(tool.id)"
             >
-            <button class="btn-info" title="Tool Information" @click="openModal(tool)">
+            <button class="btn-info" :title="t('card.infoTooltip', 'Tool Information')" @click="openModal(tool)">
               ⓘ
             </button>
             <button 
@@ -133,7 +133,7 @@
               <template x-if="results[tool.id]?.state !== 'running'">
                 <span>🔍</span>
               </template>
-              <span x-text="results[tool.id]?.state === 'running' ? 'Running' : 'Run'"></span>
+              <span x-text="results[tool.id]?.state === 'running' ? t('card.running', 'Running') : t('card.run', 'Run')"></span>
             </button>
           </div>
 
@@ -158,7 +158,7 @@
                 <button 
                   class="btn-action-sm" 
                   @click="results[tool.id].showRaw = !results[tool.id].showRaw"
-                  x-text="results[tool.id].showRaw ? 'Table View' : 'Raw Output'"
+                  x-text="results[tool.id].showRaw ? t('results.tableView', 'Table View') : t('results.rawOutput', 'Raw Output')"
                 ></button>
               </div>
 
@@ -172,8 +172,11 @@
                     </div>
                   </template>
                   <template x-if="results[tool.id].state === 'running'">
-                    <div class="finding-row" style="color:#94a3b8; justify-content:center;">
-                      Querying passive data sources...
+                    <div class="finding-row" style="color:#94a3b8; justify-content:center;" x-text="t('results.waiting', 'Querying passive data sources...')">
+                    </div>
+                  </template>
+                  <template x-if="results[tool.id].state === 'success' && results[tool.id].findings.length === 0">
+                    <div class="finding-row" style="color:#94a3b8; justify-content:center;" x-text="t('results.noFindings', 'No findings returned.')">
                     </div>
                   </template>
                 </div>
@@ -192,15 +195,15 @@
                   :disabled="results[tool.id].state !== 'success' || results[tool.id].addedToReport"
                   @click="addToReport(tool.id)"
                 >
-                  <span x-text="results[tool.id].addedToReport ? '✔ Added to Report' : '➕ Add to Report'"></span>
+                  <span x-text="results[tool.id].addedToReport ? ('✔ ' + t('results.addedToReport', 'Added to Report')) : ('➕ ' + t('results.addToReport', 'Add to Report'))"></span>
                 </button>
                 
                 <button class="btn-action-sm" @click="copyResult(tool.id)">
-                  <span x-text="copyFeedback === tool.id ? '✔ Copied!' : '📋 Copy'"></span>
+                  <span x-text="copyFeedback === tool.id ? ('✔ ' + t('results.copied', 'Copied!')) : ('📋 ' + t('results.copy', 'Copy'))"></span>
                 </button>
 
                 <button class="btn-action-sm" @click="clearResult(tool.id)">
-                  <span>✖ Clear</span>
+                  <span x-text="'✖ ' + t('results.clear', 'Clear')"></span>
                 </button>
               </div>
             </div>
@@ -221,7 +224,8 @@
     x-show="reportItems.length > 0"
     x-transition
   >
-    <span>📊 Report</span>
+    <span>📊</span>
+    <span x-text="t('report.floatingBtn', 'Report')"></span>
     <span class="report-badge-count" x-text="reportItems.length"></span>
   </button>
 
@@ -236,36 +240,63 @@
   >
     <div class="drawer-panel">
       <div class="drawer-header">
-        <h3 style="font-weight:700; font-size:1.15rem;">Selected Findings for Report</h3>
+        <h3 style="font-weight:700; font-size:1.15rem;" x-text="t('report.drawerTitle', 'Selected Findings for Report')"></h3>
         <button class="btn-close" @click="showReportDrawer = false">×</button>
       </div>
 
       <div class="drawer-body">
         <template x-if="isReportEmpty">
-          <p style="color:#64748b; text-align:center; margin-top:2rem;">
-            No tool findings added to report yet. Run a tool and click "Add to Report".
+          <p style="color:#64748b; text-align:center; margin-top:2rem;" x-text="t('report.emptyMessage', 'No tool findings added to report yet.')">
           </p>
         </template>
 
         <template x-for="(item, idx) in reportItems" :key="idx">
           <div class="report-item-card">
             <div class="report-item-header">
-              <span class="report-item-title" x-text="item.toolName"></span>
+              <span class="report-item-title" x-text="item.tool_name"></span>
               <button class="btn-remove-item" @click="removeReportItem(idx)">Remove</button>
             </div>
             <div class="report-item-input" x-text="'Target: ' + item.input"></div>
-            <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.35rem;" x-text="item.findings.length + ' findings collected at ' + item.timestamp"></div>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.35rem;" x-text="item.findings.length + ' findings collected'"></div>
           </div>
         </template>
       </div>
 
       <div class="drawer-footer">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.85rem; color:#94a3b8;" x-text="reportItems.length + ' item(s) selected'"></span>
-          <button class="btn-remove-item" @click="clearReport()" x-show="!isReportEmpty">Clear All</button>
+        <!-- Report Language & Format Selectors -->
+        <div style="display:flex; gap:0.75rem; align-items:center;">
+          <div style="flex:1;">
+            <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:2px;">Format</label>
+            <select class="card-input" style="padding:0.4rem; background:#1e293b; border-radius:6px; width:100%;" x-model="reportFormat">
+              <option value="pdf">PDF (Print-to-PDF)</option>
+              <option value="docx">Word (.docx)</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:2px;">Report Language</label>
+            <select class="card-input" style="padding:0.4rem; background:#1e293b; border-radius:6px; width:100%;" x-model="reportLang">
+              <option value="en">English (EN)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </div>
         </div>
-        <button class="btn-run" style="justify-content:center; padding:0.75rem;" :disabled="isReportEmpty" @click="alert('Report export engine will be connected in Phase 5!')">
-          Export Report (PDF / Word)
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <span style="font-size:0.85rem; color:#94a3b8;" x-text="reportItems.length + ' ' + t('report.itemsSelected', 'item(s) selected')"></span>
+          <button class="btn-remove-item" @click="clearReport()" x-show="!isReportEmpty" x-text="t('report.clearAll', 'Clear All')"></button>
+        </div>
+
+        <button 
+          class="btn-run" 
+          style="justify-content:center; padding:0.75rem;" 
+          :disabled="isReportEmpty || isExporting" 
+          @click="exportReport()"
+        >
+          <template x-if="isExporting">
+            <div class="spinner"></div>
+          </template>
+          <span x-text="isExporting ? 'Generating Report...' : t('report.exportBtn', 'Export Report')"></span>
         </button>
       </div>
     </div>
@@ -294,16 +325,16 @@
         </div>
 
         <div class="modal-body">
-          <h4>Overview</h4>
+          <h4 x-text="t('modal.overview', 'Overview')"></h4>
           <p x-text="activeModal.details"></p>
 
-          <h4>Input Format</h4>
+          <h4 x-text="t('modal.inputFormat', 'Input Format')"></h4>
           <p>Target parameter example: <code class="modal-code" x-text="activeModal.placeholder"></code></p>
 
-          <h4>Methodology & Safety</h4>
-          <p>This tool performs strictly <strong>passive</strong> queries against public registries or search endpoints. It does not exploit, port scan, or alert the target entity.</p>
+          <h4 x-text="t('modal.methodology', 'Methodology & Safety')"></h4>
+          <p x-text="t('modal.safetyNotice', 'This tool performs strictly passive queries against public registries or search endpoints.')"></p>
 
-          <h4>License & Source Repository</h4>
+          <h4 x-text="t('modal.license', 'License & Source Repository')"></h4>
           <p>License: <strong x-text="activeModal.license"></strong></p>
           <div class="modal-code">
             <a :href="activeModal.repo" target="_blank" style="color:#60a5fa; text-decoration:none;" x-text="activeModal.repo"></a>
@@ -324,18 +355,18 @@
   >
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">Ethical Use & Legal Disclaimer</h3>
+        <h3 class="modal-title" x-text="t('disclaimer.title', 'Ethical Use & Legal Disclaimer')"></h3>
         <button class="btn-close" @click="showDisclaimer = false">×</button>
       </div>
       <div class="modal-body">
-        <h4>Lawful & Ethical OSINT</h4>
-        <p>This toolkit is designed solely for defensive cybersecurity, authorized investigative research, educational purposes, and lawful passive intelligence gathering.</p>
+        <h4 x-text="t('disclaimer.ethicalTitle', 'Lawful & Ethical OSINT')"></h4>
+        <p x-text="t('disclaimer.ethicalText', 'This toolkit is designed solely for defensive cybersecurity and authorized research.')"></p>
         
-        <h4>Passive-Only Guarantee</h4>
-        <p>All integrated tools only query publicly available records (WHOIS, DNS, public registries, search engines). No target network is ever probed, port-scanned, brute-forced, or attacked.</p>
+        <h4 x-text="t('disclaimer.passiveTitle', 'Passive-Only Guarantee')"></h4>
+        <p x-text="t('disclaimer.passiveText', 'All integrated tools only query publicly available records. No target network is ever probed.')"></p>
 
-        <h4>Privacy & Compliance</h4>
-        <p>Users must comply with all applicable local and international privacy regulations, including India's <strong>Digital Personal Data Protection (DPDP) Act 2023</strong>. Do not use this tool for harassment, stalking, or unlawful surveillance.</p>
+        <h4 x-text="t('disclaimer.privacyTitle', 'Privacy & Compliance')"></h4>
+        <p x-text="t('disclaimer.privacyText', 'Users must comply with all privacy regulations including India\'s DPDP Act 2023.')"></p>
       </div>
     </div>
   </div>
@@ -346,12 +377,12 @@
   <footer class="app-footer">
     <div class="footer-container">
       <div>
-        <span>OSINT Toolkit &copy; 2026 &bull; Localhost passive intelligence</span>
+        <span x-text="t('footer.copyright', 'OSINT Toolkit © 2026 • Localhost passive intelligence')"></span>
       </div>
       <div class="footer-links">
-        <a href="#" class="footer-link" @click.prevent="showDisclaimer = true">Disclaimer & Ethics</a>
-        <a href="/api/health" class="footer-link" target="_blank">Health API</a>
-        <a href="/docs" class="footer-link" target="_blank">API Docs</a>
+        <a href="#" class="footer-link" @click.prevent="showDisclaimer = true" x-text="t('footer.disclaimerLink', 'Disclaimer & Ethics')"></a>
+        <a href="/api/health" class="footer-link" target="_blank" x-text="t('nav.health', 'Health API')"></a>
+        <a href="/docs" class="footer-link" target="_blank" x-text="t('nav.docs', 'API Docs')"></a>
       </div>
     </div>
   </footer>

@@ -1,0 +1,18 @@
+id: example_tool
+name: Example Tool
+category: domain                 # domain | person | email | phone
+input_type: domain               # ip | domain | email | phone | username | generic
+placeholder: example.com
+logo: default.svg
+repo_url: https://github.com/example/tool
+license: MIT
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 60
+install_path: ../../tools_repo/example_tool
+command: ["python", "-m", "example_module", "{input}"]
+description:
+  en: Example tool description in English.
+  hi: हिन्दी में टूल का विवरण।
+  mr: मराठीत टूलचे वर्णन.

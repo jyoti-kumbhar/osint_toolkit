@@ -1,8 +1,16 @@
+import json
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+
+from app.core.plugin_loader import discover_plugins, get_plugin, list_plugins
+from app.core.runner import execute_tool_process
+from app.core.schema import ReportRequest, ToolResult
+from app.core.validators import sanitize_input, validate_input
+from app.report.docx import generate_docx
+from app.report.pdf import generate_pdf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "app" / "static"
@@ -27,16 +35,110 @@ if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
+@app.on_event("startup")
+async def startup_event():
+    """Discover and register plugins on startup."""
+    plugins = discover_plugins()
+    print(f"[*] Discovered {len(plugins)} plugin(s): {', '.join(plugins.keys())}")
+
+
 @app.get("/api/health")
 async def health_check():
     """Health check endpoint for the OSINT Toolkit."""
+    plugins = list_plugins()
     return {
         "status": "ok",
         "app": "OSINT Toolkit",
         "version": "0.1.0",
         "mode": "localhost-only",
-        "phase": "Phase 0 - Setup Complete",
+        "plugins_count": len(plugins),
+        "plugins": [p.id for p in plugins],
     }
+
+
+@app.get("/api/tools")
+async def get_tools():
+    """Returns the list of all registered tools and their manifests."""
+    manifests = list_plugins()
+    return [m.model_dump() for m in manifests]
+
+
+@app.get("/api/run/{tool_id}")
+async def run_tool_sse(tool_id: str, input: str = Query(..., min_length=1, max_length=256)):
+    """
+    Executes a tool and streams live output via Server-Sent Events (SSE).
+    Returns real-time logs and final structured findings.
+    """
+    plugin = get_plugin(tool_id)
+    if not plugin:
+        raise HTTPException(status_code=404, detail=f"Tool '{tool_id}' not found.")
+
+    clean_input = sanitize_input(input)
+
+    # Validate input based on manifest input_type
+    is_valid, err_msg = validate_input(plugin.manifest.input_type, clean_input)
+    if not is_valid:
+        raise HTTPException(status_code=400, detail=err_msg)
+
+    # Build safe argv command list
+    cmd = plugin.build_command(clean_input)
+
+    async def sse_stream():
+        final_result = None
+        async for event in execute_tool_process(
+            cmd=cmd,
+            tool_id=plugin.manifest.id,
+            tool_name=plugin.manifest.name,
+            user_input=clean_input,
+            timeout_seconds=plugin.manifest.timeout_seconds,
+        ):
+            if event["type"] == "complete":
+                final_result = event["data"]
+                # Parse structured findings using adapter
+                raw_text = final_result.get("raw", "")
+                findings = plugin.parse_output(raw_text)
+                final_result["findings"] = findings
+                yield f"data: {json.dumps({'type': 'complete', 'data': final_result})}\n\n"
+            else:
+                yield f"data: {json.dumps(event)}\n\n"
+
+    return StreamingResponse(
+        sse_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.post("/api/report/pdf")
+def export_report_pdf(request: ReportRequest):
+    """Generates and returns an investigation report as a PDF."""
+    try:
+        pdf_bytes = generate_pdf(request)
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": "attachment; filename=osint_investigation_report.pdf"},
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"PDF generation failed: {exc}")
+
+
+@app.post("/api/report/docx")
+def export_report_docx(request: ReportRequest):
+    """Generates and returns an investigation report as a Word (.docx) document."""
+    try:
+        docx_bytes = generate_docx(request)
+        return Response(
+            content=docx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": "attachment; filename=osint_investigation_report.docx"},
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Word export failed: {exc}")
 
 
 @app.get("/")

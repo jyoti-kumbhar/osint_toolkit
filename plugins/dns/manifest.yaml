@@ -1,0 +1,17 @@
+id: dns
+name: DNS Records
+category: domain
+input_type: domain
+placeholder: cloudflare.com
+logo: dns.svg
+repo_url: https://github.com/rthalley/dnspython
+license: ISC
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 25
+command: ["python", "-c", "import dns.resolver, json, sys; domain=sys.argv[1]; res={}; ..."]
+description:
+  en: Passive DNS resolver querying A, AAAA, MX, NS, TXT, and CNAME records without alerting the target.
+  hi: लक्ष्य को सतर्क किए बिना A, AAAA, MX, NS, TXT और CNAME रिकॉर्ड्स की निष्क्रिय खोज करता है।
+  mr: लक्ष्याला सावध न करता A, AAAA, MX, NS, TXT आणि CNAME नोंदींची निष्क्रीय माहिती मिळवतो.

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 15mm 20mm 15mm;
+    }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Mukta', 'Inter', -apple-system, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 10.5pt;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      border-bottom: 2.5px solid #2563eb;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20pt;
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+    .header .meta {
+      text-align: right;
+      font-size: 9pt;
+      color: #64748b;
+    }
+    .disclaimer-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #3b82f6;
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 22px;
+      font-size: 9pt;
+      color: #475569;
+    }
+    .disclaimer-title {
+      font-weight: bold;
+      color: #1e40af;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 13pt;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 9.5pt;
+    }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+    }
+    td {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .badge-success {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 8pt;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .badge-error {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 8pt;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .tool-section {
+      margin-bottom: 26px;
+      page-break-inside: avoid;
+    }
+    .tool-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+    .raw-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 8px;
+      font-family: 'Consolas', monospace;
+      font-size: 8pt;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #334155;
+      max-height: 240px;
+      overflow: hidden;
+    }
+    .footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      margin-top: 30px;
+      text-align: center;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>{{ title }}</h1>
+      <div style="font-size: 10.5pt; color: #475569; margin-top: 3px;">
+        Target: <strong>{{ target_summary }}</strong>
+      </div>
+    </div>
+    <div class="meta">
+      <div>{{ labels.generated_at }}: {{ generated_at }}</div>
+      <div>{{ labels.language }}: {{ lang | upper }}</div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer-box">
+    <div class="disclaimer-title">{{ labels.disclaimer_title }}</div>
+    <div>{{ disclaimer }}</div>
+  </div>
+
+  <!-- Summary Table -->
+  <h2>{{ labels.summary_title }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">{{ labels.tool_col }}</th>
+        <th style="width: 35%;">{{ labels.input_col }}</th>
+        <th style="width: 20%;">{{ labels.status_col }}</th>
+        <th style="width: 20%; text-align: right;">{{ labels.findings_count_col }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in results %}
+      <tr>
+        <td><strong>{{ item.tool_name }}</strong></td>
+        <td><code>{{ item.input }}</code></td>
+        <td>
+          <span class="badge-{{ 'success' if item.status == 'success' else 'error' }}">
+            {{ item.status | upper }}
+          </span>
+        </td>
+        <td style="text-align: right;"><strong>{{ item.findings | length }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Detailed Per-Tool Findings -->
+  <h2>{{ labels.detailed_section }}</h2>
+  {% for item in results %}
+  <div class="tool-section">
+    <div class="tool-title">{{ item.tool_name }} — Target: {{ item.input }}</div>
+    {% if item.findings and item.findings | length > 0 %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 35%;">Parameter / Finding</th>
+          <th style="width: 65%;">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in item.findings %}
+        <tr>
+          <td>{{ f.label }}</td>
+          <td><strong>{{ f.value }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="font-size: 9pt; color: #64748b; font-style: italic;">No structured findings returned.</p>
+    {% endif %}
+
+    {% if item.raw %}
+    <div style="font-size: 8.5pt; font-weight: bold; color: #64748b; margin-top: 6px; margin-bottom: 3px;">Raw Tool Output:</div>
+    <div class="raw-box">{{ item.raw }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <!-- Footer -->
+  <div class="footer">
+    {{ labels.footer_note }} &bull; Confirmed Passive Verification
+  </div>
+
+</body>
+</html>

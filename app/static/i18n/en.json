@@ -1,0 +1,71 @@
+{
+  "brand": {
+    "title": "osint-toolkit",
+    "badge": "Localhost"
+  },
+  "nav": {
+    "disclaimer": "Disclaimer",
+    "health": "Health API",
+    "docs": "API Docs"
+  },
+  "tabs": {
+    "domain": "Domain / IP",
+    "person": "Person",
+    "email": "Email",
+    "phone": "Phone",
+    "all": "All Tools"
+  },
+  "search": {
+    "placeholder": "Search tools..."
+  },
+  "card": {
+    "run": "Run",
+    "running": "Running",
+    "installed": "Installed",
+    "candidate": "Candidate",
+    "infoTooltip": "Tool Information"
+  },
+  "results": {
+    "tableView": "Table View",
+    "rawOutput": "Raw Output",
+    "addToReport": "Add to Report",
+    "addedToReport": "Added to Report",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "clear": "Clear",
+    "waiting": "Querying passive data sources...",
+    "noFindings": "No findings returned for this query."
+  },
+  "report": {
+    "floatingBtn": "Report",
+    "drawerTitle": "Selected Findings for Report",
+    "emptyMessage": "No tool findings added to report yet. Run a tool and click 'Add to Report'.",
+    "target": "Target",
+    "collectedAt": "collected at",
+    "itemsSelected": "item(s) selected",
+    "clearAll": "Clear All",
+    "exportBtn": "Export Report",
+    "exportPdf": "Export PDF",
+    "exportDocx": "Export Word (.docx)"
+  },
+  "modal": {
+    "overview": "Overview",
+    "inputFormat": "Input Format",
+    "methodology": "Methodology & Safety",
+    "safetyNotice": "This tool performs strictly passive queries against public registries or search endpoints. It does not exploit, port scan, or alert the target entity.",
+    "license": "License & Source Repository"
+  },
+  "disclaimer": {
+    "title": "Ethical Use & Legal Disclaimer",
+    "ethicalTitle": "Lawful & Ethical OSINT",
+    "ethicalText": "This toolkit is designed solely for defensive cybersecurity, authorized investigative research, educational purposes, and lawful passive intelligence gathering.",
+    "passiveTitle": "Passive-Only Guarantee",
+    "passiveText": "All integrated tools only query publicly available records (WHOIS, DNS, public registries, search engines). No target network is ever probed, port-scanned, brute-forced, or attacked.",
+    "privacyTitle": "Privacy & Compliance",
+    "privacyText": "Users must comply with all applicable local and international privacy regulations, including India's Digital Personal Data Protection (DPDP) Act 2023. Do not use this tool for harassment, stalking, or unlawful surveillance."
+  },
+  "footer": {
+    "copyright": "OSINT Toolkit © 2026 • Localhost passive intelligence",
+    "disclaimerLink": "Disclaimer & Ethics"
+  }
+}

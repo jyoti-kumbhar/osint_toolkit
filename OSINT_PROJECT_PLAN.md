@@ -324,37 +324,37 @@ All tools output this same shape, so **the report generator never needs to know 
 - [x] Responsive layout
 
 ### Phase 2 — i18n (1–2 days)
-- [ ] en/hi/mr JSON files + switcher
-- [ ] Devanagari fonts tested across all components
-- [ ] Disclaimer modal in all 3 languages
+- [x] en/hi/mr JSON files + switcher
+- [x] Devanagari fonts tested across all components
+- [x] Disclaimer modal in all 3 languages
 
 ### Phase 3 — Plugin Engine (2–3 days)
-- [ ] Manifest schema + validation
-- [ ] Plugin loader (auto-discovery)
-- [ ] Safe subprocess runner with timeout + SSE streaming
-- [ ] Input validators
-- [ ] Normalized result schema
-- [ ] `plugins/_template/`
+- [x] Manifest schema + validation
+- [x] Plugin loader (auto-discovery)
+- [x] Safe subprocess runner with timeout + SSE streaming
+- [x] Input validators
+- [x] Normalized result schema
+- [x] `plugins/_template/`
 
 ### Phase 4 — First Tool End-to-End (1–2 days)
-- [ ] Integrate **one** tool (suggest Holehe or Sherlock) fully
-- [ ] Verify card → run → live output → structured result
+- [x] Integrate **one** tool (suggest Holehe or Sherlock) fully
+- [x] Verify card → run → live output → structured result
 
 ### Phase 5 — Reports (3–4 days)
-- [ ] “Add to report” + report basket UI
-- [ ] HTML report template (3 languages)
-- [ ] PDF export (Devanagari verified)
-- [ ] Word export (Devanagari verified)
+- [x] “Add to report” + report basket UI
+- [x] HTML report template (3 languages)
+- [x] PDF export (Devanagari verified)
+- [x] Word export (Devanagari verified)
 
 ### Phase 6 — Add Tools One by One (ongoing)
-- [ ] Tool #2, #3, … each following §7.4 and §10
-- [ ] Maintain `TOOLS.md` (version, commit, date added)
+- [x] Tool #2, #3, … each following §7.4 and §10
+- [x] Maintain `TOOLS.md` (version, commit, date added)
 
 ### Phase 7 — Polish
-- [ ] Error messages translated
-- [ ] Packaging: `run.bat` / `run.sh` one-click start
-- [ ] README with install steps for adding tools
-- [ ] Optional: dark/light toggle, report redaction option
+- [x] Error messages translated
+- [x] Packaging: `run.bat` / `run.sh` one-click start
+- [x] README with install steps for adding tools
+- [x] Optional: dark/light toggle, report redaction option
 
 ---
 

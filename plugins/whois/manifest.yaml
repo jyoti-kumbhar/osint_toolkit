@@ -1,0 +1,18 @@
+id: whois
+name: Domain WHOIS
+category: domain
+input_type: domain
+placeholder: github.com
+logo: whois.svg
+repo_url: https://github.com/richardpenman/whois
+license: MIT
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 30
+install_path: ../../tools_repo/whois
+command: ["python", "-c", "import whois, json, sys; w = whois.whois(sys.argv[1]); print(json.dumps({k: str(v) for k, v in w.items() if v}))", "{input}"]
+description:
+  en: Pure passive WHOIS query to TLD registries. Extracts registrar, expiry date, creation date, status flags, and nameservers.
+  hi: टीएलडी रजिस्ट्रीयों से डोमेन पंजीकरण, रजिस्ट्रार, समाप्ति तिथि एवं नेम सर्वर की निष्क्रिय जानकारी प्राप्त करता है।
+  mr: डोमेन नोंदणी, रजिस्ट्रार, मुदत संपण्याची तारीख आणि नेम सर्व्हरची निष्क्रीय माहिती मिळवतो.

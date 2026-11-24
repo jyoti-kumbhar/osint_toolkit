@@ -1,0 +1,18 @@
+id: ipwhois
+name: IPWhois
+category: domain
+input_type: ip
+placeholder: 8.8.8.8
+logo: ipwhois.svg
+repo_url: https://github.com/secynic/ipwhois
+license: BSD-2-Clause
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 45
+install_path: ../../tools_repo/ipwhois
+command: ["python", "-m", "ipwhois.scripts.ipwhois_cli", "--addr", "{input}", "--json"]
+description:
+  en: Passive IP registry lookup querying regional registries (ARIN, RIPE, APNIC, LACNIC, AFRINIC) using RDAP.
+  hi: आरडीएपी (RDAP) का उपयोग करके क्षेत्रीय रजिस्ट्रियों से निष्क्रिय आईपी जानकारी प्राप्त करता है।
+  mr: आरडीएपी (RDAP) वापरून प्रादेशिक नोंदणींमधून निष्क्रीय आयपी माहिती मिळवतो.
