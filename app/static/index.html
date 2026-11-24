@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSINT Toolkit</title>
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 680px;
+      width: 100%;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+      margin-bottom: 1.25rem;
+    }
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+    p.subtitle {
+      color: #94a3b8;
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    .status-card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      text-align: left;
+      font-size: 0.92rem;
+      border: 1px solid #334155;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid #283548;
+    }
+    .status-row:last-child {
+      border-bottom: none;
+    }
+    .status-label {
+      color: #94a3b8;
+    }
+    .status-val {
+      font-family: monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .font-sample {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px dashed #334155;
+    }
+    .font-sample h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+    .font-sample p {
+      font-family: var(--font-devanagari);
+      font-size: 1.1rem;
+      color: #f1f5f9;
+      line-height: 1.7;
+    }
+    .actions {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">Phase 0 Ready</div>
+    <h1>OSINT Toolkit</h1>
+    <p class="subtitle">A localhost-only, passive OSINT dashboard supporting English, Hindi (हिन्दी), and Marathi (मराठी).</p>
+
+    <div class="status-card">
+      <div class="status-row">
+        <span class="status-label">Environment:</span>
+        <span class="status-val">127.0.0.1:8000</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Framework:</span>
+        <span class="status-val">FastAPI + Uvicorn</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Local Fonts:</span>
+        <span class="status-val">Inter, Noto Sans Devanagari, Mukta</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Status:</span>
+        <span class="status-val" style="color:#10b981;">Online & Running</span>
+      </div>
+    </div>
+
+    <div class="font-sample">
+      <h3>Devanagari Font Rendering Test</h3>
+      <p>मराठी: निष्क्रीय ओसिंट टूलकिट स्थानिक पातळीवर कार्यरत आहे.</p>
+      <p>हिन्दी: निष्क्रिय ओसिंट टूलकिट स्थानीय रूप से सक्रिय है।</p>
+    </div>
+
+    <div class="actions">
+      <a href="/api/health" class="btn btn-primary" target="_blank">API Health Status</a>
+      <a href="/docs" class="btn btn-secondary" target="_blank">Swagger API Docs</a>
+    </div>
+  </div>
+</body>
+</html>

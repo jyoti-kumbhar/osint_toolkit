@@ -1,0 +1,9 @@
+# Tools cloned locally
+tools_repo/
+
+# Python cache & venv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
