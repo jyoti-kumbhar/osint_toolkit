@@ -9,8 +9,3 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
-    envVars:
-      - key: OSINT_AUTH_USER
-        value: admin
-      - key: OSINT_AUTH_PASS
-        generateValue: true
