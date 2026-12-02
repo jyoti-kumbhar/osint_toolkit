@@ -4,6 +4,8 @@ A localhost-only, passive OSINT dashboard. Each open-source tool lives in its ow
 
 Supports **English**, **Hindi (हिन्दी)**, and **Marathi (मराठी)**.
 
+**Live Deployment:** https://osint-toolkit-bf2z.onrender.com/
+
 ---
 
 ## Architecture & Features
