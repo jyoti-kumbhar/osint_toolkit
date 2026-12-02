@@ -45,7 +45,11 @@ def validate_input(input_type: InputType | str, value: str) -> tuple[bool, str]:
             ipaddress.ip_address(val)
             return True, ""
         except ValueError:
-            return False, f"'{val}' is not a valid IPv4 or IPv6 address."
+            # Also allow resolvable domain name
+            clean_d = re.sub(r"^https?://", "", val).split("/")[0].split(":")[0]
+            if DOMAIN_REGEX.match(clean_d):
+                return True, ""
+            return False, f"'{val}' is not a valid IPv4/IPv6 address or domain name."
 
     elif itype == "domain":
         # Strip protocol or trailing slash if user typed http://
@@ -60,13 +64,23 @@ def validate_input(input_type: InputType | str, value: str) -> tuple[bool, str]:
         return False, f"'{val}' is not a valid email address."
 
     elif itype == "phone":
-        clean_phone = val.replace(" ", "").replace("-", "")
-        if PHONE_REGEX.match(clean_phone):
+        clean_phone = val.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").replace(".", "")
+        if PHONE_REGEX.match(clean_phone) or PHONE_REGEX.match("+" + clean_phone.lstrip("+")):
             return True, ""
-        return False, f"'{val}' is not a valid international phone number (E.164 format, e.g. +14155552671)."
+        # Also allow valid local numbers (e.g. 10-digit Indian numbers without +91)
+        if clean_phone.isdigit():
+            try:
+                import phonenumbers
+                parsed = phonenumbers.parse(clean_phone, "IN")
+                if phonenumbers.is_valid_number(parsed):
+                    return True, ""
+            except Exception:
+                pass
+        return False, f"'{val}' is not a valid phone number (e.g. +14155552671 or 9876543210)."
 
     elif itype == "username":
-        if USERNAME_REGEX.match(val):
+        clean_user = val.lstrip("@")
+        if USERNAME_REGEX.match(clean_user):
             return True, ""
         return False, f"'{val}' is not a valid username (alphanumeric, dots, dashes, underscores only)."
 

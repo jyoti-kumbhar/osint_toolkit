@@ -189,8 +189,8 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 35%;">Parameter / Finding</th>
-          <th style="width: 65%;">Value</th>
+          <th style="width: 35%;">{{ labels.param_col }}</th>
+          <th style="width: 65%;">{{ labels.val_col }}</th>
         </tr>
       </thead>
       <tbody>
@@ -203,11 +203,11 @@
       </tbody>
     </table>
     {% else %}
-    <p style="font-size: 9pt; color: #64748b; font-style: italic;">No structured findings returned.</p>
+    <p style="font-size: 9pt; color: #64748b; font-style: italic;">{{ labels.no_findings }}</p>
     {% endif %}
 
     {% if item.raw %}
-    <div style="font-size: 8.5pt; font-weight: bold; color: #64748b; margin-top: 6px; margin-bottom: 3px;">Raw Tool Output:</div>
+    <div style="font-size: 8.5pt; font-weight: bold; color: #64748b; margin-top: 6px; margin-bottom: 3px;">{{ labels.raw_title }}</div>
     <div class="raw-box">{{ item.raw }}</div>
     {% endif %}
   </div>

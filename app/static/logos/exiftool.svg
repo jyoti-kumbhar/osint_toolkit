@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="g_exif" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="10" fill="url(#g_exif)"/>
+  <!-- Camera body -->
+  <path d="M12 18 L16 14 L32 14 L36 18 L40 18 C41.1 18 42 18.9 42 20 L42 36 C42 37.1 41.1 38 40 38 L8 38 C6.9 38 6 37.1 6 36 L6 20 C6 18.9 6.9 18 8 18 Z" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Lens circle -->
+  <circle cx="24" cy="28" r="6" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <circle cx="24" cy="28" r="2.5" fill="#c4b5fd"/>
+  <!-- Viewfinder / flash -->
+  <circle cx="34" cy="22" r="1.5" fill="#f59e0b"/>
+</svg>

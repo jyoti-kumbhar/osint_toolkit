@@ -5,67 +5,218 @@
   },
   "nav": {
     "disclaimer": "Disclaimer",
+    "howToUse": "Guide",
     "health": "Health API",
-    "docs": "API Docs"
+    "docs": "API Docs",
+    "report": "Report"
   },
   "tabs": {
-    "domain": "Domain / IP",
-    "person": "Person",
-    "email": "Email",
-    "phone": "Phone",
-    "all": "All Tools"
+    "combined": "Combined Search",
+    "metadata": "Files / Metadata"
   },
   "search": {
     "placeholder": "Search tools..."
   },
+  "unified": {
+    "title": "Passive Intelligence Search",
+    "subtitle": "Auto-detects email, phone, username, domain, IP, or social profile URL with strict cross-tool verification.",
+    "placeholder": "Email, +91 phone, @username, domain.com, or IP...",
+    "investigate": "Investigate",
+    "scanning": "Scanning...",
+    "detected": "Detected",
+    "toolsLabel": "Tools",
+    "switchTo": "Switch to",
+    "examplesLabel": "Examples",
+    "strictBadge": "Strict Verified",
+    "uncertainFiltered": "uncertain filtered",
+    "inspectLogs": "Inspect Raw Logs",
+    "hideLogs": "Hide Raw Logs",
+    "metricTarget": "Target",
+    "metricType": "Detected Type",
+    "metricFacts": "Verified Facts",
+    "metricTime": "Scan Time",
+    "sectionNetwork": "Network & Infrastructure",
+    "sectionEmail": "Email & Account Registrations",
+    "sectionSocial": "Social & Online Profiles",
+    "sectionPhone": "Phone Intelligence",
+    "sectionPivots": "Derived Safe Pivots",
+    "pivotBadge": "Derived Pivot",
+    "emptyVerified": "No strictly verified findings were returned for this target.",
+    "types": {
+      "email": "Email",
+      "phone": "Phone",
+      "ip": "IP Address",
+      "domain": "Domain",
+      "username": "Username",
+      "profile_url": "Profile URL",
+      "file_unsupported": "File / Metadata"
+    }
+  },
   "card": {
     "run": "Run",
-    "running": "Running",
-    "installed": "Installed",
+    "running": "Running...",
+    "installed": "Ready",
     "candidate": "Candidate",
-    "infoTooltip": "Tool Information"
+    "infoTooltip": "Tool Information",
+    "downloadPdf": "PDF",
+    "downloadDocx": "Word",
+    "addToBasket": "Add to Report",
+    "addedToBasket": "Added",
+    "upload": "Upload File",
+    "uploadTooltip": "Upload local image or file for metadata analysis",
+    "uploading": "Uploading..."
+  },
+  "tools": {
+    "whois": {
+      "name": "Domain WHOIS",
+      "desc": "Extract registrar, registration dates, status, and nameservers for domains from TLD registries.",
+      "placeholder": "github.com"
+    },
+    "ipwhois": {
+      "name": "IPWhois (RDAP)",
+      "desc": "Retrieve and parse WHOIS & RDAP data for IPv4 and IPv6 addresses across ARIN, RIPE, and APNIC registries.",
+      "placeholder": "8.8.8.8"
+    },
+    "theharvester": {
+      "name": "theHarvester",
+      "desc": "Gather subdomains, public emails, and virtual hosts from passive search engines and cert logs.",
+      "placeholder": "example.com"
+    },
+    "holehe": {
+      "name": "Holehe",
+      "desc": "Checks which online services and platforms an email address is registered on passively.",
+      "placeholder": "target@example.com"
+    },
+    "phoneinfoga": {
+      "name": "Phone Recon",
+      "desc": "Passive international phone number reconnaissance, carrier detection, and footprinting.",
+      "placeholder": "+14155552671"
+    },
+    "instagramprivsniffer": {
+      "name": "InstagramPrivSniffer",
+      "desc": "Passively inspects Instagram profiles to detect private/public status and discover collaborated public posts or reels.",
+      "placeholder": "keyloggerluvr"
+    },
+    "socialanalyzer": {
+      "name": "Social Analyzer",
+      "desc": "Passively searches and rates social media profiles by username across top websites using multi-layer detection.",
+      "placeholder": "johndoe"
+    },
+    "exiftool": {
+      "name": "ExifTool",
+      "desc": "Passive image metadata & EXIF forensics: camera model, GPS coordinates, timestamps, and software.",
+      "placeholder": "uploads/sample_with_gps.jpg or image URL"
+    }
+  },
+  "categories": {
+    "domain": "Domain / IP",
+    "person": "Person",
+    "email": "Email",
+    "phone": "Phone",
+    "metadata": "Files / Metadata",
+    "all": "All Tools"
+  },
+  "status": {
+    "success": "Verified",
+    "partial": "Partial",
+    "running": "Running",
+    "error": "Error",
+    "idle": "Idle"
   },
   "results": {
-    "tableView": "Table View",
+    "tableView": "Structured View",
     "rawOutput": "Raw Output",
     "addToReport": "Add to Report",
-    "addedToReport": "Added to Report",
+    "addedToReport": "Added",
+    "downloadPdf": "PDF Report",
+    "downloadDocx": "Word Report",
     "copy": "Copy",
     "copied": "Copied!",
     "clear": "Clear",
     "waiting": "Querying passive data sources...",
     "noFindings": "No findings returned for this query."
   },
+  "labels": {
+    "domain_name": "Domain Name",
+    "registrar": "Registrar",
+    "creation_date": "Creation Date",
+    "expiration_date": "Expiration Date",
+    "updated_date": "Updated Date",
+    "whois_server": "WHOIS Server",
+    "domain_status": "Domain Status",
+    "name_servers": "Name Servers",
+    "dnssec": "DNSSEC",
+    "abuse_contact_email": "Abuse / Contact Email",
+    "public_contact_email": "Public / Contact Email",
+    "registrant_country": "Registrant Country",
+    "organization": "Organization",
+    "org": "Organization",
+    "ip_address": "IP Address",
+    "asn": "ASN",
+    "asn_description": "ASN Description",
+    "rir_registry": "RIR Registry",
+    "cidr_block": "CIDR Block",
+    "country_code": "Country Code",
+    "network_name": "Network Name",
+    "ip_range": "IP Range",
+    "subdomains_discovered": "Subdomains Discovered",
+    "total_subdomains_count": "Total Subdomains Count",
+    "discovered_ip_addresses": "Discovered IP Addresses",
+    "discovered_public_emails": "Discovered Public Emails",
+    "associated_asns": "Associated ASNs",
+    "instagram_profile": "Instagram Profile",
+    "instagram_visibility": "Instagram Visibility",
+    "instagram_posts_discovered": "Instagram Posts Discovered",
+    "account_visibility": "Account Visibility",
+    "posts_discovered": "Posts Discovered",
+    "platforms_checked": "Platforms Checked",
+    "rate_limited_unconfirmed": "Rate-Limited (Unconfirmed)"
+  },
   "report": {
+    "headerBtn": "Report",
     "floatingBtn": "Report",
-    "drawerTitle": "Selected Findings for Report",
-    "emptyMessage": "No tool findings added to report yet. Run a tool and click 'Add to Report'.",
+    "drawerTitle": "Investigation Report Basket",
+    "emptyMessage": "No findings added yet. Run Combined Search or ExifTool and click 'Add to Report'.",
+    "addAllCompleted": "Add All Completed Results",
     "target": "Target",
     "collectedAt": "collected at",
     "itemsSelected": "item(s) selected",
     "clearAll": "Clear All",
     "exportBtn": "Export Report",
-    "exportPdf": "Export PDF",
-    "exportDocx": "Export Word (.docx)"
+    "exportPdf": "Download PDF",
+    "exportDocx": "Download Word (.docx)",
+    "formatLabel": "Report Format",
+    "langLabel": "Report Language",
+    "quickDownload": "Quick Export",
+    "generating": "Generating...",
+    "findingsCount": "findings collected",
+    "remove": "Remove"
   },
   "modal": {
     "overview": "Overview",
     "inputFormat": "Input Format",
+    "targetExample": "Target parameter example:",
     "methodology": "Methodology & Safety",
     "safetyNotice": "This tool performs strictly passive queries against public registries or search endpoints. It does not exploit, port scan, or alert the target entity.",
-    "license": "License & Source Repository"
+    "license": "License & Source Repository",
+    "categoryLabel": "Category"
   },
-  "disclaimer": {
-    "title": "Ethical Use & Legal Disclaimer",
-    "ethicalTitle": "Lawful & Ethical OSINT",
-    "ethicalText": "This toolkit is designed solely for defensive cybersecurity, authorized investigative research, educational purposes, and lawful passive intelligence gathering.",
-    "passiveTitle": "Passive-Only Guarantee",
-    "passiveText": "All integrated tools only query publicly available records (WHOIS, DNS, public registries, search engines). No target network is ever probed, port-scanned, brute-forced, or attacked.",
-    "privacyTitle": "Privacy & Compliance",
-    "privacyText": "Users must comply with all applicable local and international privacy regulations, including India's Digital Personal Data Protection (DPDP) Act 2023. Do not use this tool for harassment, stalking, or unlawful surveillance."
+  "howToUse": {
+    "title": "How to Use OSINT Toolkit",
+    "subtitle": "Unified passive intelligence & strict verification guide",
+    "step1Title": "1. Enter Any Target in Combined Search",
+    "step1Text": "Type an email, phone number (10-digit local numbers default to +91 or choose country code), @username, profile URL, domain, or IP address. The engine classifies it automatically.",
+    "step2Title": "2. Concurrent Execution & Safe Pivots",
+    "step2Text": "Relevant passive tools execute concurrently. Non-free email domains and IP reverse-DNS (PTR) domains trigger safe, explicitly labeled pivots.",
+    "step3Title": "3. Strict Verified Mode",
+    "step3Text": "Low-confidence matches, unverified phone ranges, and conflicting social profiles are automatically filtered out and corroborated facts carry source badges.",
+    "step4Title": "4. Files / Metadata & Multilingual Export",
+    "step4Text": "Switch to Files / Metadata for local image/document EXIF & GPS forensics. Export any investigation to PDF or Word (.docx) in English, Hindi, or Marathi.",
+    "passiveNotice": "All queries strictly inspect public internet registries (WHOIS, RDAP, DNS, public web indexes). The toolkit never attacks, port scans, or probes target infrastructure."
   },
   "footer": {
     "copyright": "OSINT Toolkit © 2026 • Localhost passive intelligence",
-    "disclaimerLink": "Disclaimer & Ethics"
+    "disclaimerLink": "Disclaimer & Ethics",
+    "howToUseLink": "Guide"
   }
 }

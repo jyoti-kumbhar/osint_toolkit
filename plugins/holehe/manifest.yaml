@@ -1,0 +1,19 @@
+id: holehe
+name: Holehe
+category: email
+categories: ["email"]
+input_type: email
+placeholder: target@example.com
+logo: holehe.svg
+repo_url: https://github.com/megadose/holehe
+license: GPL-3.0
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 35
+install_path: null
+command: ["python", "-c", "import sys; from holehe.core import main; sys.argv=['holehe', sys.argv[1], '--only-used', '--no-color']; main()", "{input}"]
+description:
+  en: Checks which online services and platforms an email address is registered on using password recovery endpoints passively.
+  hi: पासवर्ड रिकवरी और सार्वजनिक एंडपॉइंट्स का उपयोग करके निष्क्रिय रूप से जांचता है कि ईमेल किस प्लेटफॉर्म पर पंजीकृत है।
+  mr: पासवर्ड पुनर्प्राप्ती व सार्वजनिक एंडपॉइंट्स वापरून ईमेल कोणत्या प्लॅटफॉर्मवर नोंदणीकृत आहे ते निष्क्रीयपणे तपासतो.

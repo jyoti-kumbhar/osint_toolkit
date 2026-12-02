@@ -116,8 +116,8 @@ def generate_docx(request: ReportRequest) -> bytes:
             table_find = doc.add_table(rows=1, cols=2)
             table_find.style = "Table Grid"
             t_hdr = table_find.rows[0].cells
-            t_hdr[0].text = "Parameter / Finding"
-            t_hdr[1].text = "Value"
+            t_hdr[0].text = labels.get("param_col", "Parameter / Finding")
+            t_hdr[1].text = labels.get("val_col", "Value")
             set_run_fonts(t_hdr[0].paragraphs[0].runs[0], font_name)
             set_run_fonts(t_hdr[1].paragraphs[0].runs[0], font_name)
 
@@ -132,7 +132,7 @@ def generate_docx(request: ReportRequest) -> bytes:
 
         if item.get("raw"):
             p_raw_title = doc.add_paragraph()
-            run_raw_title = p_raw_title.add_run("Raw Output:")
+            run_raw_title = p_raw_title.add_run(labels.get("raw_title", "Raw Output:"))
             run_raw_title.font.size = Pt(9)
             run_raw_title.font.color.rgb = RGBColor(100, 116, 139)
             set_run_fonts(run_raw_title, font_name)

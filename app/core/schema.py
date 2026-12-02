@@ -6,7 +6,7 @@ Pydantic v2 compliant.
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class InputType(str, Enum):
@@ -23,6 +23,7 @@ class Category(str, Enum):
     PERSON = "person"
     EMAIL = "email"
     PHONE = "phone"
+    METADATA = "metadata"
 
 
 class ResultStatus(str, Enum):
@@ -67,6 +68,7 @@ class ToolManifest(BaseModel):
     id: str
     name: str
     category: Category
+    categories: list[Category] = Field(default_factory=list)
     input_type: InputType
     placeholder: str = ""
     logo: str = "default.svg"
@@ -79,6 +81,14 @@ class ToolManifest(BaseModel):
     install_path: Optional[str] = None
     command: list[str] = Field(default_factory=list)
     description: ManifestDescription
+
+    @model_validator(mode="after")
+    def ensure_categories(self) -> "ToolManifest":
+        if not self.categories and self.category:
+            self.categories = [self.category]
+        elif self.categories and self.category not in self.categories:
+            self.categories.insert(0, self.category)
+        return self
 
 
 class ReportRequest(BaseModel):

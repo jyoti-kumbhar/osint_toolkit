@@ -1,0 +1,19 @@
+id: socialanalyzer
+name: Social Analyzer
+category: person
+categories: ["person"]
+input_type: username
+placeholder: "johndoe"
+logo: /static/logos/socialanalyzer.svg
+repo_url: https://github.com/qeeqbox/social-analyzer
+license: AGPL-3.0
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 90
+install_path: ../../tools_repo/social-analyzer
+command: ["python", "tools_repo/social-analyzer/app.py", "--username", "{input}", "--top", "25", "--output", "json"]
+description:
+  en: "Passively searches and rates social media profiles by username across top websites using multi-layer detection."
+  hi: "बहु-स्तरीय पहचान का उपयोग करके शीर्ष वेबसाइटों पर उपयोगकर्ता नाम (Username) द्वारा सोशल मीडिया प्रोफ़ाइल की निष्क्रिय खोज और रेटिंग करता है।"
+  mr: "बहु-स्तरीय तपासणी वापरून प्रमुख वेबसाइट्सवर युझरनेमद्वारे (Username) सोशल मीडिया प्रोफाईलचा निष्क्रीय शोध आणि मूल्यांकन करते."

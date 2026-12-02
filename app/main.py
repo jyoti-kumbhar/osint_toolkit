@@ -1,10 +1,15 @@
 import json
+import re
+import time
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query, Response
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Query, Response, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.core.classifier import classify_input
+from app.core.orchestrator import run_unified_search
 from app.core.plugin_loader import discover_plugins, get_plugin, list_plugins
 from app.core.runner import execute_tool_process
 from app.core.schema import ReportRequest, ToolResult
@@ -14,6 +19,8 @@ from app.report.pdf import generate_pdf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "app" / "static"
+UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(
     title="OSINT Toolkit",
@@ -54,6 +61,34 @@ async def health_check():
         "plugins_count": len(plugins),
         "plugins": [p.id for p in plugins],
     }
+
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)):
+    """
+    Accepts an uploaded image or document for file/metadata analysis (e.g. ExifTool).
+    Saves file to local uploads/ directory and returns the absolute path.
+    """
+    try:
+        clean_name = re.sub(r"[^a-zA-Z0-9_\.-]", "_", file.filename or "upload.jpg")
+        timestamp = int(time.time())
+        dest_filename = f"{timestamp}_{clean_name}"
+        dest_path = UPLOAD_DIR / dest_filename
+
+        contents = await file.read()
+        if len(contents) > 25 * 1024 * 1024:  # 25MB limit
+            raise HTTPException(status_code=400, detail="File too large (maximum size is 25MB).")
+
+        dest_path.write_bytes(contents)
+        return {
+            "status": "ok",
+            "filename": dest_filename,
+            "filepath": str(dest_path.resolve()),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"File upload failed: {exc}")
 
 
 @app.get("/api/tools")
@@ -101,6 +136,55 @@ async def run_tool_sse(tool_id: str, input: str = Query(..., min_length=1, max_l
                 yield f"data: {json.dumps({'type': 'complete', 'data': final_result})}\n\n"
             else:
                 yield f"data: {json.dumps(event)}\n\n"
+
+    return StreamingResponse(
+        sse_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.get("/api/unified/classify")
+async def classify_unified_target(
+    input: str = Query(..., min_length=1, max_length=256),
+    default_country: str = Query("IN", min_length=2, max_length=4),
+    override_type: Optional[str] = Query(None),
+):
+    """Classifies any target string and returns the planned direct and safe-pivot tools."""
+    clean_input = sanitize_input(input)
+    plan = classify_input(
+        raw_input=clean_input,
+        default_country=default_country,
+        override_type=override_type,
+    )
+    return plan.model_dump()
+
+
+@app.get("/api/unified/run")
+async def run_unified_sse(
+    input: str = Query(..., min_length=1, max_length=256),
+    default_country: str = Query("IN", min_length=2, max_length=4),
+    override_type: Optional[str] = Query(None),
+    strict: bool = Query(True),
+):
+    """
+    Executes all matching passive OSINT tools concurrently (excluding ExifTool),
+    applies strict verification and cross-tool aggregation, and streams SSE events.
+    """
+    clean_input = sanitize_input(input)
+
+    async def sse_stream():
+        async for event in run_unified_search(
+            raw_input=clean_input,
+            default_country=default_country,
+            override_type=override_type,
+            strict=strict,
+        ):
+            yield f"data: {json.dumps(event)}\n\n"
 
     return StreamingResponse(
         sse_stream(),

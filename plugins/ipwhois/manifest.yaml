@@ -11,7 +11,7 @@ requires_api_key: false
 requires_login: false
 timeout_seconds: 45
 install_path: ../../tools_repo/ipwhois
-command: ["python", "-m", "ipwhois.scripts.ipwhois_cli", "--addr", "{input}", "--json"]
+command: ["python", "-c", "import sys, json; from ipwhois import IPWhois; obj=IPWhois(sys.argv[1]); res=obj.lookup_rdap(depth=1); print(json.dumps(res))", "{input}"]
 description:
   en: Passive IP registry lookup querying regional registries (ARIN, RIPE, APNIC, LACNIC, AFRINIC) using RDAP.
   hi: आरडीएपी (RDAP) का उपयोग करके क्षेत्रीय रजिस्ट्रियों से निष्क्रिय आईपी जानकारी प्राप्त करता है।

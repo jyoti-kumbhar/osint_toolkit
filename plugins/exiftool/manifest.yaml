@@ -1,0 +1,19 @@
+id: exiftool
+name: ExifTool
+category: metadata
+categories: ["metadata"]
+input_type: generic
+placeholder: "Upload photo or paste image path/URL"
+logo: /static/logos/exiftool.svg
+repo_url: https://github.com/exiftool/exiftool
+license: Artistic-1.0
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 30
+install_path: ../../tools_repo/exiftool
+command: ["python", "-m", "exifread"]
+description:
+  en: "Passive image metadata & EXIF forensics: extracts camera model, GPS coordinates, timestamps, and editing software."
+  hi: "पॅसिव्ह इमेज मेटाडेटा आणि EXIF फॉरेन्सिक्स: कॅमेरा मॉडेल, GPS निर्देशांक आणि टाइमस्टॅम्प काढतो."
+  mr: "पॅसिव्ह इमेज मेटाडेटा आणि EXIF फॉरेन्सिक: कॅमेरा मॉडेल, GPS निर्देशक आणि टाइमस्टॅम्प काढतो."

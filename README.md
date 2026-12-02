@@ -55,8 +55,7 @@ osint_tool/
 ├── plugins/
 │   ├── _template/             # Template for adding new tools
 │   ├── ipwhois/               # IPWhois plugin (RDAP IP lookup)
-│   ├── whois/                 # Domain WHOIS plugin
-│   └── dns/                   # DNS Records plugin
+│   └── whois/                 # Domain WHOIS plugin
 │
 └── tools_repo/                # Cloned tool repositories (git-ignored)
     ├── ipwhois/

@@ -3,39 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OSINT Toolkit — Passive Intelligence Dashboard</title>
-  <!-- Local Fonts & Styles -->
+  <title>osint-toolkit — Passive Intelligence</title>
   <link rel="stylesheet" href="/static/css/fonts.css">
   <link rel="stylesheet" href="/static/css/style.css">
-  <!-- Local Alpine.js -->
   <script defer src="/static/js/alpine.min.js"></script>
   <script src="/static/js/app.js"></script>
 </head>
-<body x-data="osintApp">
+<body x-data="osintApp" :class="'lang-' + currentLang" :lang="currentLang">
+
+  <!-- Local File Protocol Warning -->
+  <div x-show="isFileProtocol" class="file-protocol-banner">
+    ⚠️ Localhost server inactive: open <a href="http://127.0.0.1:8000" class="file-protocol-link">http://127.0.0.1:8000</a> via <code>run.py</code>.
+  </div>
 
   <!-- ============================================================
-       App Header
+       Header (Raised bar, no border line)
        ============================================================ -->
   <header class="app-header">
     <div class="header-container">
       <div class="brand-wrapper">
-        <div class="brand-icon">⚡</div>
-        <h1 class="brand-title" x-text="t('brand.title', 'osint-toolkit')"></h1>
-        <span class="brand-badge" x-text="t('brand.badge', 'Localhost')"></span>
+        <div class="brand-mark" aria-hidden="true">⚡</div>
+        <span class="brand-title" x-text="t('brand.title', 'osint-toolkit')"></span>
+        <span class="brand-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span x-text="t('brand.badge', 'Localhost')"></span>
+        </span>
       </div>
 
+      <!-- Raised Pill Nav Buttons -->
+      <nav class="nav-tabs" aria-label="Workspace Tabs">
+        <button class="neu-btn nav-pill-btn" :class="{ 'active': activeTab === 'combined' }" @click="switchTab('combined')">
+          <span aria-hidden="true">⚡</span>
+          <span x-text="t('tabs.combined', 'Combined Search')"></span>
+        </button>
+        <button class="neu-btn nav-pill-btn" :class="{ 'active': activeTab === 'metadata' }" @click="switchTab('metadata')">
+          <span aria-hidden="true">📁</span>
+          <span x-text="t('tabs.metadata', 'Files / Metadata')"></span>
+        </button>
+      </nav>
+
+      <!-- Language Switcher + Report & Guide Buttons -->
       <div class="header-actions">
-        <!-- Language Switcher -->
-        <div class="lang-switcher">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
           <button class="lang-btn" :class="{ 'active': currentLang === 'en' }" @click="setLanguage('en')">EN</button>
           <button class="lang-btn" :class="{ 'active': currentLang === 'hi' }" @click="setLanguage('hi')">हिं</button>
           <button class="lang-btn" :class="{ 'active': currentLang === 'mr' }" @click="setLanguage('mr')">मरा</button>
         </div>
 
-        <!-- Disclaimer / Legal Info Button -->
-        <button class="btn-icon-ghost" @click="showDisclaimer = true">
-          <span>⚖</span>
-          <span x-text="t('nav.disclaimer', 'Disclaimer')"></span>
+        <button class="neu-btn neu-btn--sm" @click="showReportDrawer = true">
+          <span x-text="t('report.headerBtn', 'Report')"></span>
+          <span class="report-badge-count" x-text="reportItems.length"></span>
+        </button>
+
+        <button class="neu-btn neu-btn--sm" @click="showHowToUse = true">
+          <span x-text="t('nav.howToUse', 'Guide')"></span>
         </button>
       </div>
     </div>
@@ -45,236 +66,576 @@
        Main Content
        ============================================================ -->
   <main class="main-content">
-    
-    <!-- Hero / Category Controls -->
-    <div class="hero-section">
-      <div class="controls-bar">
-        
-        <!-- Category Tab Bar -->
-        <div class="category-tabs">
-          <button class="tab-btn" :class="{ 'active': activeTab === 'domain' }" @click="switchTab('domain')">
-            <span>🌐</span>
-            <span x-text="t('tabs.domain', 'Domain / IP')"></span>
-          </button>
-          <button class="tab-btn" :class="{ 'active': activeTab === 'person' }" @click="switchTab('person')">
-            <span>👤</span>
-            <span x-text="t('tabs.person', 'Person')"></span>
-          </button>
-          <button class="tab-btn" :class="{ 'active': activeTab === 'email' }" @click="switchTab('email')">
-            <span>✉</span>
-            <span x-text="t('tabs.email', 'Email')"></span>
-          </button>
-          <button class="tab-btn" :class="{ 'active': activeTab === 'phone' }" @click="switchTab('phone')">
-            <span>📱</span>
-            <span x-text="t('tabs.phone', 'Phone')"></span>
-          </button>
-          <button class="tab-btn" :class="{ 'active': activeTab === 'all' }" @click="switchTab('all')">
-            <span>⚡</span>
-            <span x-text="t('tabs.all', 'All Tools')"></span>
-          </button>
+
+    <!-- TAB 1: COMBINED SEARCH -->
+    <section x-show="activeTab === 'combined'">
+      <div class="command-hero">
+        <div class="hero-header">
+          <h1 class="hero-title" x-text="t('unified.title', 'Passive Intelligence Search')"></h1>
+          <p class="hero-subtitle" x-text="t('unified.subtitle', 'Auto-detects email, phone, username, domain, IP, or social profile URL with strict cross-tool verification.')"></p>
         </div>
 
-        <!-- Tool Search Filter -->
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input 
-            type="text" 
-            class="search-input" 
-            :placeholder="t('search.placeholder', 'Search tools...')" 
-            x-model="searchQuery"
-          >
+        <!-- Neumorphic Search Row Card -->
+        <div class="neu-raised search-row-card">
+          <div class="command-row">
+            <select
+              class="neu-input country-select"
+              x-model="unifiedDefaultCountry"
+              @change="classifyUnifiedInput()"
+              aria-label="Default Country Code"
+            >
+              <option value="IN">+91 IN</option>
+              <option value="US">+1 US</option>
+              <option value="GB">+44 UK</option>
+              <option value="AUTO">Auto</option>
+            </select>
+
+            <input
+              type="text"
+              class="neu-input command-input"
+              :placeholder="t('unified.placeholder', 'Email, +91 phone, @username, domain.com, or IP...')"
+              x-model="unifiedInput"
+              @input="onUnifiedInputChange()"
+              @keydown.enter="runUnifiedSearch()"
+            >
+
+            <span class="kbd-hint">Enter ↵</span>
+
+            <button
+              class="neu-btn neu-btn--primary btn-investigate"
+              :disabled="unifiedState === 'running' || !unifiedInput.trim()"
+              @click="runUnifiedSearch()"
+            >
+              <template x-if="unifiedState === 'running'">
+                <div class="spinner" aria-hidden="true"></div>
+              </template>
+              <span x-text="unifiedState === 'running' ? t('unified.scanning', 'Scanning...') : t('unified.investigate', 'Investigate')"></span>
+            </button>
+          </div>
+
+          <!-- Inline Auto-Detection Strip -->
+          <template x-if="unifiedClassification && unifiedInput.trim()">
+            <div class="detection-strip" :class="{ 'strip-error': !unifiedClassification.is_supported }">
+              <div class="detection-left">
+                <span
+                  class="det-pill"
+                  :class="{ 'det-error': !unifiedClassification.is_supported }"
+                  x-text="t('unified.detected', 'Detected') + ': ' + formatTypeName(unifiedClassification.detected_type)"
+                ></span>
+
+                <template x-if="unifiedClassification.is_supported">
+                  <span class="det-tools">
+                    <span x-text="t('unified.toolsLabel', 'Tools') + ': '"></span>
+                    <span x-text="[...(unifiedClassification.direct_tools || []), ...(unifiedClassification.pivot_tools || [])].map(x => x.tool_name).join(' · ')"></span>
+                  </span>
+                </template>
+
+                <template x-if="!unifiedClassification.is_supported">
+                  <span class="det-error-msg" x-text="unifiedClassification.error"></span>
+                </template>
+
+                <template x-if="unifiedClassification.hint">
+                  <span class="det-hint" x-text="'· ' + unifiedClassification.hint"></span>
+                </template>
+              </div>
+
+              <div class="detection-actions">
+                <template x-for="alt in (unifiedClassification.alternate_types || [])" :key="alt.type">
+                  <button class="neu-btn neu-btn--sm" @click="switchOverrideType(alt.type)">
+                    <span x-text="t('unified.switchTo', 'Switch to') + ' ' + alt.label + '?'"></span>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Example Chips -->
+        <div class="examples-row">
+          <span class="examples-label" x-text="t('unified.examplesLabel', 'Examples') + ':'"></span>
+          <template x-for="ex in quickExamples" :key="ex.value">
+            <button class="neu-chip" @click="useExample(ex.value)" x-text="ex.label"></button>
+          </template>
         </div>
       </div>
-    </div>
 
-    <!-- Tool Card Grid -->
-    <div class="tool-grid">
-      <template x-for="tool in filteredTools" :key="tool.id">
-        <div class="tool-card">
-          
-          <!-- Card Header -->
-          <div class="card-header">
-            <img :src="tool.logo" :alt="tool.name" class="tool-logo-img">
-            <div class="card-meta">
-              <div class="tool-title-row">
-                <span class="tool-name" x-text="tool.name"></span>
-                <span 
-                  :class="tool.installed ? 'tag-installed' : 'tag-candidate'"
-                  x-text="tool.installed ? t('card.installed', 'Installed') : t('card.candidate', 'Candidate')"
-                ></span>
-              </div>
-              <span class="tool-category-badge" x-text="tool.category"></span>
-            </div>
-          </div>
+      <!-- Execution Workspace & Results -->
+      <template x-if="unifiedState !== 'idle'">
+        <div class="unified-workspace">
 
-          <!-- Description -->
-          <p class="tool-desc" x-text="tool.description"></p>
-
-          <!-- Input Row (Input + ⓘ + 🔍) -->
-          <div class="card-input-row">
-            <input 
-              type="text" 
-              class="card-input" 
-              :placeholder="tool.placeholder"
-              x-model="inputs[tool.id]"
-              @keydown.enter="runTool(tool.id)"
-            >
-            <button class="btn-info" :title="t('card.infoTooltip', 'Tool Information')" @click="openModal(tool)">
-              ⓘ
-            </button>
-            <button 
-              class="btn-run" 
-              :disabled="results[tool.id]?.state === 'running'"
-              @click="runTool(tool.id)"
-            >
-              <template x-if="results[tool.id]?.state === 'running'">
-                <div class="spinner"></div>
-              </template>
-              <template x-if="results[tool.id]?.state !== 'running'">
-                <span>🔍</span>
-              </template>
-              <span x-text="results[tool.id]?.state === 'running' ? t('card.running', 'Running') : t('card.run', 'Run')"></span>
-            </button>
-          </div>
-
-          <!-- Result Panel Component (Expandable) -->
-          <template x-if="results[tool.id] && results[tool.id].state !== 'idle'">
-            <div class="result-panel">
-              <div class="result-panel-header">
-                <div class="result-status-group">
-                  <span 
-                    class="badge-status"
+          <!-- Live Tool Progress Bar -->
+          <template x-if="unifiedToolsStatus.length > 0 || unifiedRawLog">
+            <div class="neu-raised progress-strip">
+              <div class="tool-pills-row">
+                <template x-for="(tp, idx) in unifiedToolsStatus" :key="tp.tool_id + '_' + idx">
+                  <span
+                    class="tool-status-pill"
                     :class="{
-                      'status-running': results[tool.id].state === 'running',
-                      'status-success': results[tool.id].state === 'success',
-                      'status-error': results[tool.id].state === 'error'
+                      'pill-running': tp.status === 'running',
+                      'pill-success': tp.status === 'success',
+                      'pill-error': tp.status === 'error',
+                      'pill-pivot': tp.stage === 'pivot'
                     }"
-                    x-text="results[tool.id].state"
-                  ></span>
-                  <span class="result-timer" x-text="results[tool.id].duration + 's'"></span>
-                </div>
-
-                <!-- Toggle Raw View -->
-                <button 
-                  class="btn-action-sm" 
-                  @click="results[tool.id].showRaw = !results[tool.id].showRaw"
-                  x-text="results[tool.id].showRaw ? t('results.tableView', 'Table View') : t('results.rawOutput', 'Raw Output')"
-                ></button>
+                  >
+                    <span class="pill-dot" aria-hidden="true"></span>
+                    <span x-text="tp.tool_name"></span>
+                    <template x-if="tp.stage === 'pivot'">
+                      <span class="pill-stage">pivot</span>
+                    </template>
+                    <template x-if="tp.duration !== null">
+                      <span class="pill-dur" x-text="tp.duration + 's'"></span>
+                    </template>
+                  </span>
+                </template>
               </div>
 
-              <!-- Structured Findings View -->
-              <template x-if="!results[tool.id].showRaw">
-                <div class="result-findings-list">
-                  <template x-for="(finding, idx) in results[tool.id].findings" :key="idx">
-                    <div class="finding-row">
-                      <span class="finding-label" x-text="finding.label"></span>
-                      <span class="finding-value" x-text="finding.value"></span>
-                    </div>
-                  </template>
-                  <template x-if="results[tool.id].state === 'running'">
-                    <div class="finding-row" style="color:#94a3b8; justify-content:center;" x-text="t('results.waiting', 'Querying passive data sources...')">
-                    </div>
-                  </template>
-                  <template x-if="results[tool.id].state === 'success' && results[tool.id].findings.length === 0">
-                    <div class="finding-row" style="color:#94a3b8; justify-content:center;" x-text="t('results.noFindings', 'No findings returned.')">
-                    </div>
+              <button class="neu-btn neu-btn--sm" @click="showUnifiedRaw = !showUnifiedRaw">
+                <span x-text="showUnifiedRaw ? t('unified.hideLogs', 'Hide Raw Logs') : t('unified.inspectLogs', 'Inspect Raw Logs')"></span>
+              </button>
+            </div>
+          </template>
+
+          <!-- Collapsible Raw Logs -->
+          <template x-if="showUnifiedRaw">
+            <pre class="raw-output-box" x-text="unifiedRawLog || '...'"></pre>
+          </template>
+
+          <!-- Unified Error Box -->
+          <template x-if="unifiedState === 'error' && unifiedError">
+            <div class="warning-box warning-box--error">
+              <strong x-text="unifiedError.error"></strong>
+              <template x-if="unifiedError.hint">
+                <span x-text="unifiedError.hint"></span>
+              </template>
+            </div>
+          </template>
+
+          <!-- Completed Unified Intelligence View -->
+          <template x-if="unifiedResult">
+            <div class="unified-results-stack">
+
+              <!-- 4-Cell Metric Summary Strip -->
+              <div class="neu-raised metric-strip">
+                <div class="metric-cell">
+                  <span class="metric-label" x-text="t('unified.metricTarget', 'Target')"></span>
+                  <span class="metric-value mono" x-text="unifiedResult.summary.normalized_input" :title="unifiedResult.summary.normalized_input"></span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label" x-text="t('unified.metricType', 'Detected Type')"></span>
+                  <span class="metric-value" x-text="formatTypeName(unifiedResult.summary.detected_type)"></span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label" x-text="t('unified.metricFacts', 'Verified Facts')"></span>
+                  <span class="metric-value mono" x-text="unifiedResult.summary.verified_findings_count"></span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label" x-text="t('unified.metricTime', 'Scan Time')"></span>
+                  <span class="metric-value mono" x-text="unifiedDuration + 's'"></span>
+                </div>
+              </div>
+
+              <!-- Strict Verification Status Strip -->
+              <div class="strict-banner">
+                <span>✔ <strong x-text="t('unified.strictBadge', 'Strict Verified')"></strong></span>
+                <template x-if="unifiedResult.summary.excluded_uncertain_count > 0">
+                  <span class="mono" x-text="unifiedResult.summary.excluded_uncertain_count + ' ' + t('unified.uncertainFiltered', 'uncertain filtered')"></span>
+                </template>
+              </div>
+
+              <!-- Warnings -->
+              <template x-if="unifiedResult.warnings && unifiedResult.warnings.length > 0">
+                <div class="warning-box">
+                  <template x-for="(w, wIdx) in unifiedResult.warnings" :key="wIdx">
+                    <div x-text="'⚠ ' + w"></div>
                   </template>
                 </div>
               </template>
 
-              <!-- Raw Terminal Output View -->
-              <template x-if="results[tool.id].showRaw">
-                <pre class="raw-output-box" x-text="results[tool.id].raw"></pre>
+              <!-- Bento Results Grid -->
+              <template x-if="hasUnifiedFindings">
+                <div class="bento-grid">
+
+                  <!-- Network & Infrastructure -->
+                  <template x-if="unifiedResult.sections.network && unifiedResult.sections.network.length > 0">
+                    <div class="neu-raised bento-card">
+                      <div class="bento-card-header">
+                        <span class="bento-card-title" x-text="t('unified.sectionNetwork', 'Network & Infrastructure')"></span>
+                        <span class="bento-count" x-text="unifiedResult.sections.network.length"></span>
+                      </div>
+                      <div class="kv-list">
+                        <template x-for="(item, i) in unifiedResult.sections.network" :key="i">
+                          <div class="kv-row" :class="{ 'kv-row-stacked': isMultiValue(item.value) }">
+                            <div class="kv-label-col">
+                              <span class="kv-label" x-text="formatLabel(item.label)"></span>
+                              <span class="source-tag" x-text="(item.sources || []).join(' + ')"></span>
+                            </div>
+                            <template x-if="isMultiValue(item.value)">
+                              <div class="finding-chips-wrapper">
+                                <template x-for="chip in getChips(item.value)" :key="chip">
+                                  <span class="finding-chip" x-text="chip"></span>
+                                </template>
+                              </div>
+                            </template>
+                            <template x-if="!isMultiValue(item.value)">
+                              <div class="kv-value-col">
+                                <template x-if="isUrl(item.value)">
+                                  <a :href="item.value" target="_blank" rel="noopener noreferrer" class="finding-link-badge">
+                                    <span x-text="formatUrlDisplay(item.value)"></span>
+                                    <span aria-hidden="true">↗</span>
+                                  </a>
+                                </template>
+                                <template x-if="!isUrl(item.value)">
+                                  <span class="kv-value" x-text="item.value"></span>
+                                </template>
+                              </div>
+                            </template>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- Email & Account Registrations -->
+                  <template x-if="unifiedResult.sections.email_accounts && unifiedResult.sections.email_accounts.length > 0">
+                    <div class="neu-raised bento-card">
+                      <div class="bento-card-header">
+                        <span class="bento-card-title" x-text="t('unified.sectionEmail', 'Email & Account Registrations')"></span>
+                        <span class="bento-count" x-text="unifiedResult.sections.email_accounts.length"></span>
+                      </div>
+                      <div class="kv-list">
+                        <template x-for="(item, i) in unifiedResult.sections.email_accounts" :key="i">
+                          <div class="kv-row">
+                            <div class="kv-label-col">
+                              <span class="kv-label" x-text="formatLabel(item.label)"></span>
+                              <span class="source-tag" x-text="(item.sources || []).join(' + ')"></span>
+                            </div>
+                            <div class="kv-value-col">
+                              <template x-if="isRegistered(item.value)">
+                                <span class="badge-registered">
+                                  <span aria-hidden="true">✔</span>
+                                  <span x-text="item.value"></span>
+                                </span>
+                              </template>
+                              <template x-if="!isRegistered(item.value)">
+                                <span class="kv-value" x-text="item.value"></span>
+                              </template>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- Social & Online Profiles -->
+                  <template x-if="unifiedResult.sections.social_profiles && unifiedResult.sections.social_profiles.length > 0">
+                    <div class="neu-raised bento-card">
+                      <div class="bento-card-header">
+                        <span class="bento-card-title" x-text="t('unified.sectionSocial', 'Social & Online Profiles')"></span>
+                        <span class="bento-count" x-text="unifiedResult.sections.social_profiles.length"></span>
+                      </div>
+                      <div class="kv-list">
+                        <template x-for="(item, i) in unifiedResult.sections.social_profiles" :key="i">
+                          <div class="kv-row">
+                            <div class="kv-label-col">
+                              <span class="kv-label" x-text="formatLabel(item.label)"></span>
+                              <span class="source-tag" x-text="(item.sources || []).join(' + ')"></span>
+                            </div>
+                            <div class="kv-value-col">
+                              <template x-if="isUrl(item.value)">
+                                <a :href="item.value" target="_blank" rel="noopener noreferrer" class="finding-link-badge" :title="item.value">
+                                  <span x-text="formatUrlDisplay(item.value)"></span>
+                                  <span aria-hidden="true">↗</span>
+                                </a>
+                              </template>
+                              <template x-if="!isUrl(item.value)">
+                                <span class="kv-value" x-text="item.value"></span>
+                              </template>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- Phone Intelligence -->
+                  <template x-if="unifiedResult.sections.phone_intel && unifiedResult.sections.phone_intel.length > 0">
+                    <div class="neu-raised bento-card">
+                      <div class="bento-card-header">
+                        <span class="bento-card-title" x-text="t('unified.sectionPhone', 'Phone Intelligence')"></span>
+                        <span class="bento-count" x-text="unifiedResult.sections.phone_intel.length"></span>
+                      </div>
+                      <div class="kv-list">
+                        <template x-for="(item, i) in unifiedResult.sections.phone_intel" :key="i">
+                          <div class="kv-row">
+                            <div class="kv-label-col">
+                              <span class="kv-label" x-text="formatLabel(item.label)"></span>
+                              <span class="source-tag" x-text="(item.sources || []).join(' + ')"></span>
+                            </div>
+                            <div class="kv-value-col">
+                              <span class="kv-value" x-text="item.value"></span>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- Derived Safe Pivots -->
+                  <template x-for="(pgroup, pIdx) in (unifiedResult.pivots || [])" :key="pIdx">
+                    <div class="neu-raised bento-card bento-pivot">
+                      <div class="bento-card-header">
+                        <div class="bento-card-title">
+                          <span class="pivot-badge" x-text="t('unified.pivotBadge', 'Derived Pivot')"></span>
+                          <span x-text="pgroup.title"></span>
+                        </div>
+                        <span class="bento-count" x-text="(pgroup.items || []).length"></span>
+                      </div>
+                      <div class="kv-list">
+                        <template x-for="(item, i) in (pgroup.items || [])" :key="i">
+                          <div class="kv-row" :class="{ 'kv-row-stacked': isMultiValue(item.value) }">
+                            <div class="kv-label-col">
+                              <span class="kv-label" x-text="formatLabel(item.label)"></span>
+                              <span class="source-tag" x-text="(item.sources || []).join(' + ')"></span>
+                            </div>
+                            <template x-if="isMultiValue(item.value)">
+                              <div class="finding-chips-wrapper">
+                                <template x-for="chip in getChips(item.value)" :key="chip">
+                                  <span class="finding-chip" x-text="chip"></span>
+                                </template>
+                              </div>
+                            </template>
+                            <template x-if="!isMultiValue(item.value)">
+                              <div class="kv-value-col">
+                                <span class="kv-value" x-text="item.value"></span>
+                              </div>
+                            </template>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                </div>
               </template>
 
-              <!-- Action Toolbar -->
-              <div class="result-actions-bar">
-                <button 
-                  class="btn-action-sm" 
-                  :class="results[tool.id].addedToReport ? 'btn-action-added' : 'btn-action-primary'"
-                  :disabled="results[tool.id].state !== 'success' || results[tool.id].addedToReport"
-                  @click="addToReport(tool.id)"
-                >
-                  <span x-text="results[tool.id].addedToReport ? ('✔ ' + t('results.addedToReport', 'Added to Report')) : ('➕ ' + t('results.addToReport', 'Add to Report'))"></span>
-                </button>
-                
-                <button class="btn-action-sm" @click="copyResult(tool.id)">
-                  <span x-text="copyFeedback === tool.id ? ('✔ ' + t('results.copied', 'Copied!')) : ('📋 ' + t('results.copy', 'Copy'))"></span>
-                </button>
+              <template x-if="!hasUnifiedFindings">
+                <div class="neu-raised bento-card bento-empty" x-text="t('unified.emptyVerified', 'No strictly verified findings were returned for this target.')"></div>
+              </template>
 
-                <button class="btn-action-sm" @click="clearResult(tool.id)">
-                  <span x-text="'✖ ' + t('results.clear', 'Clear')"></span>
-                </button>
+              <!-- Unified Action Bar -->
+              <div class="neu-raised action-bar">
+                <div class="actions-group">
+                  <button class="neu-btn neu-btn--sm" :disabled="isExporting" @click="downloadUnifiedReport('pdf')">
+                    <span x-text="t('card.downloadPdf', 'PDF')"></span>
+                  </button>
+                  <button class="neu-btn neu-btn--sm" :disabled="isExporting" @click="downloadUnifiedReport('docx')">
+                    <span x-text="t('card.downloadDocx', 'Word')"></span>
+                  </button>
+                </div>
+
+                <div class="actions-group">
+                  <button
+                    class="neu-btn neu-btn--sm"
+                    :class="unifiedAddedToReport ? 'neu-btn--added' : 'neu-btn--primary'"
+                    :disabled="unifiedAddedToReport"
+                    @click="addUnifiedToReport()"
+                  >
+                    <span x-text="unifiedAddedToReport ? ('✔ ' + t('card.addedToBasket', 'Added')) : ('+ ' + t('card.addToBasket', 'Add to Report'))"></span>
+                  </button>
+
+                  <button class="neu-btn neu-btn--sm" @click="copyUnifiedResult()">
+                    <span x-text="copyFeedback === 'unified' ? ('✔ ' + t('results.copied', 'Copied!')) : t('results.copy', 'Copy')"></span>
+                  </button>
+
+                  <button class="neu-btn neu-btn--sm" @click="clearUnifiedResult()">
+                    <span x-text="t('results.clear', 'Clear')"></span>
+                  </button>
+                </div>
               </div>
+
             </div>
           </template>
 
         </div>
       </template>
-    </div>
+    </section>
+
+    <!-- TAB 2: FILES / METADATA (ExifTool) -->
+    <section x-show="activeTab === 'metadata'" class="metadata-container">
+      <div class="neu-raised tool-card">
+        <div class="card-header">
+          <div class="exif-icon-tile">
+            <img :src="exiftoolObj.logo" :alt="exiftoolObj.name" class="tool-logo-img">
+          </div>
+          <div class="card-meta">
+            <div class="tool-title-row">
+              <span class="tool-name" x-text="getToolName(exiftoolObj)"></span>
+              <span class="tag-installed" x-text="t('card.installed', 'Ready')"></span>
+            </div>
+          </div>
+          <button class="neu-btn btn-info-round" :title="t('card.infoTooltip', 'Tool Information')" @click="openModal(exiftoolObj)">ⓘ</button>
+        </div>
+
+        <p class="tool-desc" x-text="getToolDesc(exiftoolObj)"></p>
+
+        <div class="dropzone-row">
+          <div class="dropzone-bar">
+            <label class="neu-btn neu-btn--sm" :title="t('card.uploadTooltip', 'Upload local image or file for metadata analysis')">
+              <span aria-hidden="true">📤</span>
+              <span x-text="uploadingToolId === 'exiftool' ? t('card.uploading', 'Uploading...') : t('card.upload', 'Upload File')"></span>
+              <input type="file" class="sr-only-file" accept="image/*,.pdf,.mp4,.mov,.png,.jpg,.jpeg,.heic,.tiff" @change="uploadImage($event, 'exiftool')" :disabled="uploadingToolId === 'exiftool'">
+            </label>
+
+            <input
+              type="text"
+              class="dropzone-path-input mono"
+              :placeholder="getToolPlaceholder(exiftoolObj)"
+              x-model="inputs.exiftool"
+              @keydown.enter="runTool('exiftool')"
+            >
+          </div>
+
+          <button class="neu-btn neu-btn--primary btn-run" :disabled="results.exiftool?.state === 'running'" @click="runTool('exiftool')">
+            <template x-if="results.exiftool?.state === 'running'">
+              <div class="spinner" aria-hidden="true"></div>
+            </template>
+            <span x-text="results.exiftool?.state === 'running' ? t('card.running', 'Running...') : t('card.run', 'Run')"></span>
+          </button>
+        </div>
+
+        <!-- ExifTool Result Panel -->
+        <template x-if="results.exiftool && results.exiftool.state !== 'idle'">
+          <div class="neu-inset result-panel">
+            <div class="result-panel-header">
+              <div class="result-status-group">
+                <span
+                  class="badge-status"
+                  :class="{
+                    'status-running': results.exiftool.state === 'running',
+                    'status-success': results.exiftool.state === 'success',
+                    'status-error': results.exiftool.state === 'error'
+                  }"
+                  x-text="formatStatus(results.exiftool.state)"
+                ></span>
+                <span class="result-timer" x-text="results.exiftool.duration + 's'"></span>
+              </div>
+
+              <button
+                class="neu-btn neu-btn--sm"
+                @click="results.exiftool.showRaw = !results.exiftool.showRaw"
+                x-text="results.exiftool.showRaw ? t('results.tableView', 'Structured View') : t('results.rawOutput', 'Raw Output')"
+              ></button>
+            </div>
+
+            <template x-if="!results.exiftool.showRaw">
+              <div class="kv-list">
+                <template x-for="(finding, idx) in results.exiftool.findings" :key="idx">
+                  <div class="kv-row">
+                    <div class="kv-label-col">
+                      <span class="kv-label" x-text="formatLabel(finding.label)"></span>
+                    </div>
+                    <div class="kv-value-col">
+                      <template x-if="isUrl(finding.value)">
+                        <a :href="finding.value" target="_blank" rel="noopener noreferrer" class="finding-link-badge" :title="finding.value">
+                          <span x-text="formatUrlDisplay(finding.value)"></span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </template>
+                      <template x-if="!isUrl(finding.value)">
+                        <span class="kv-value" x-text="finding.value"></span>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="results.exiftool.state === 'running'">
+                  <div class="result-empty-msg" x-text="t('results.waiting', 'Querying passive data sources...')"></div>
+                </template>
+                <template x-if="results.exiftool.state === 'success' && results.exiftool.findings.length === 0">
+                  <div class="result-empty-msg" x-text="t('results.noFindings', 'No findings returned.')"></div>
+                </template>
+              </div>
+            </template>
+
+            <template x-if="results.exiftool.showRaw">
+              <pre class="raw-output-box" x-text="results.exiftool.raw"></pre>
+            </template>
+
+            <div class="neu-raised action-bar action-bar--nested">
+              <div class="actions-group">
+                <button class="neu-btn neu-btn--sm" :disabled="results.exiftool.state !== 'success' || isExporting" @click="downloadToolReport('exiftool', 'pdf')">
+                  <span x-text="t('card.downloadPdf', 'PDF')"></span>
+                </button>
+                <button class="neu-btn neu-btn--sm" :disabled="results.exiftool.state !== 'success' || isExporting" @click="downloadToolReport('exiftool', 'docx')">
+                  <span x-text="t('card.downloadDocx', 'Word')"></span>
+                </button>
+              </div>
+              <div class="actions-group">
+                <button
+                  class="neu-btn neu-btn--sm"
+                  :class="results.exiftool.addedToReport ? 'neu-btn--added' : 'neu-btn--primary'"
+                  :disabled="results.exiftool.state !== 'success' || results.exiftool.addedToReport"
+                  @click="addToReport('exiftool')"
+                >
+                  <span x-text="results.exiftool.addedToReport ? ('✔ ' + t('card.addedToBasket', 'Added')) : ('+ ' + t('card.addToBasket', 'Add to Report'))"></span>
+                </button>
+                <button class="neu-btn neu-btn--sm" @click="copyResult('exiftool')">
+                  <span x-text="copyFeedback === 'exiftool' ? ('✔ ' + t('results.copied', 'Copied!')) : t('results.copy', 'Copy')"></span>
+                </button>
+                <button class="neu-btn neu-btn--sm" @click="clearResult('exiftool')">
+                  <span x-text="t('results.clear', 'Clear')"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
 
   </main>
 
   <!-- ============================================================
-       Floating "Report (n)" Button
-       ============================================================ -->
-  <button 
-    class="floating-report-btn" 
-    @click="showReportDrawer = true"
-    x-show="reportItems.length > 0"
-    x-transition
-  >
-    <span>📊</span>
-    <span x-text="t('report.floatingBtn', 'Report')"></span>
-    <span class="report-badge-count" x-text="reportItems.length"></span>
-  </button>
-
-  <!-- ============================================================
        Report Basket Slide-over Drawer
        ============================================================ -->
-  <div 
-    class="drawer-backdrop" 
-    x-show="showReportDrawer" 
-    x-transition.opacity
-    @click.self="showReportDrawer = false"
-  >
+  <div class="drawer-backdrop" x-show="showReportDrawer" x-transition.opacity @click.self="showReportDrawer = false">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <h3 style="font-weight:700; font-size:1.15rem;" x-text="t('report.drawerTitle', 'Selected Findings for Report')"></h3>
-        <button class="btn-close" @click="showReportDrawer = false">×</button>
+        <h3 class="drawer-title" x-text="t('report.drawerTitle', 'Investigation Report Basket')"></h3>
+        <button class="neu-btn btn-close" @click="showReportDrawer = false" aria-label="Close">×</button>
       </div>
 
       <div class="drawer-body">
+        <button class="neu-btn neu-btn--primary neu-btn--block" @click="addAllCompletedToReport()">
+          <span x-text="t('report.addAllCompleted', 'Add All Completed Results')"></span>
+        </button>
+
         <template x-if="isReportEmpty">
-          <p style="color:#64748b; text-align:center; margin-top:2rem;" x-text="t('report.emptyMessage', 'No tool findings added to report yet.')">
-          </p>
+          <p class="drawer-empty-msg" x-text="t('report.emptyMessage', 'No findings added yet.')"></p>
         </template>
 
         <template x-for="(item, idx) in reportItems" :key="idx">
-          <div class="report-item-card">
+          <div class="neu-raised report-item-card">
             <div class="report-item-header">
               <span class="report-item-title" x-text="item.tool_name"></span>
-              <button class="btn-remove-item" @click="removeReportItem(idx)">Remove</button>
+              <button class="btn-remove-item" @click="removeReportItem(idx)" x-text="t('report.remove', 'Remove')"></button>
             </div>
-            <div class="report-item-input" x-text="'Target: ' + item.input"></div>
-            <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.35rem;" x-text="item.findings.length + ' findings collected'"></div>
+            <div class="report-item-input" x-text="t('report.target', 'Target') + ': ' + item.input"></div>
+            <div class="report-item-count" x-text="item.findings.length + ' ' + t('report.findingsCount', 'findings collected')"></div>
           </div>
         </template>
       </div>
 
       <div class="drawer-footer">
-        <!-- Report Language & Format Selectors -->
-        <div style="display:flex; gap:0.75rem; align-items:center;">
-          <div style="flex:1;">
-            <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:2px;">Format</label>
-            <select class="card-input" style="padding:0.4rem; background:#1e293b; border-radius:6px; width:100%;" x-model="reportFormat">
-              <option value="pdf">PDF (Print-to-PDF)</option>
+        <div class="drawer-controls-grid">
+          <div class="drawer-field">
+            <label class="drawer-label" x-text="t('report.formatLabel', 'Format')"></label>
+            <select class="neu-input drawer-select" x-model="reportFormat">
+              <option value="pdf">PDF</option>
               <option value="docx">Word (.docx)</option>
             </select>
           </div>
-          <div style="flex:1;">
-            <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:2px;">Report Language</label>
-            <select class="card-input" style="padding:0.4rem; background:#1e293b; border-radius:6px; width:100%;" x-model="reportLang">
+          <div class="drawer-field">
+            <label class="drawer-label" x-text="t('report.langLabel', 'Language')"></label>
+            <select class="neu-input drawer-select" x-model="reportLang">
               <option value="en">English (EN)</option>
               <option value="hi">हिन्दी (Hindi)</option>
               <option value="mr">मराठी (Marathi)</option>
@@ -282,62 +643,50 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-          <span style="font-size:0.85rem; color:#94a3b8;" x-text="reportItems.length + ' ' + t('report.itemsSelected', 'item(s) selected')"></span>
+        <div class="drawer-meta-row">
+          <span class="drawer-count-text" x-text="reportItems.length + ' ' + t('report.itemsSelected', 'item(s) selected')"></span>
           <button class="btn-remove-item" @click="clearReport()" x-show="!isReportEmpty" x-text="t('report.clearAll', 'Clear All')"></button>
         </div>
 
-        <button 
-          class="btn-run" 
-          style="justify-content:center; padding:0.75rem;" 
-          :disabled="isReportEmpty || isExporting" 
-          @click="exportReport()"
-        >
-          <template x-if="isExporting">
-            <div class="spinner"></div>
-          </template>
-          <span x-text="isExporting ? 'Generating Report...' : t('report.exportBtn', 'Export Report')"></span>
-        </button>
+        <div class="drawer-export-row">
+          <button class="neu-btn neu-btn--primary drawer-export-btn" :disabled="isReportEmpty || isExporting" @click="exportReport('pdf')">
+            <span x-text="isExporting ? t('report.generating', 'Generating...') : t('report.exportPdf', 'Download PDF')"></span>
+          </button>
+          <button class="neu-btn drawer-export-btn" :disabled="isReportEmpty || isExporting" @click="exportReport('docx')">
+            <span x-text="isExporting ? t('report.generating', 'Generating...') : t('report.exportDocx', 'Download Word')"></span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ============================================================
-       Tool ⓘ Details Modal
+       Tool Info Modal
        ============================================================ -->
-  <div 
-    class="modal-backdrop" 
-    x-show="activeModal !== null" 
-    x-transition.opacity
-    @click.self="closeModal()"
-  >
+  <div class="modal-backdrop" x-show="activeModal !== null" x-transition.opacity @click.self="closeModal()">
     <template x-if="activeModal">
-      <div class="modal-content">
+      <div class="neu-raised modal-content">
         <div class="modal-header">
-          <div style="display:flex; align-items:center; gap:0.75rem;">
-            <img :src="activeModal.logo" :alt="activeModal.name" style="width:36px; height:36px; border-radius:8px;">
+          <div class="modal-title-group">
+            <img :src="activeModal.logo" :alt="activeModal.name" class="modal-logo">
             <div>
-              <h3 class="modal-title" x-text="activeModal.name"></h3>
-              <span style="font-size:0.75rem; color:#38bdf8;" x-text="'Category: ' + activeModal.category"></span>
+              <h3 class="modal-title" x-text="getToolName(activeModal)"></h3>
+              <span class="modal-subtitle" x-text="t('modal.categoryLabel', 'Category') + ': ' + getToolCategory(activeModal)"></span>
             </div>
           </div>
-          <button class="btn-close" @click="closeModal()">×</button>
+          <button class="neu-btn btn-close" @click="closeModal()" aria-label="Close">×</button>
         </div>
-
         <div class="modal-body">
           <h4 x-text="t('modal.overview', 'Overview')"></h4>
-          <p x-text="activeModal.details"></p>
-
+          <p x-text="getToolDesc(activeModal)"></p>
           <h4 x-text="t('modal.inputFormat', 'Input Format')"></h4>
-          <p>Target parameter example: <code class="modal-code" x-text="activeModal.placeholder"></code></p>
-
+          <p><span x-text="t('modal.targetExample', 'Target parameter example:')"></span> <code class="modal-code" x-text="getToolPlaceholder(activeModal)"></code></p>
           <h4 x-text="t('modal.methodology', 'Methodology & Safety')"></h4>
-          <p x-text="t('modal.safetyNotice', 'This tool performs strictly passive queries against public registries or search endpoints.')"></p>
-
+          <p x-text="t('modal.safetyNotice', 'This tool performs strictly passive queries against public registries.')"></p>
           <h4 x-text="t('modal.license', 'License & Source Repository')"></h4>
           <p>License: <strong x-text="activeModal.license"></strong></p>
           <div class="modal-code">
-            <a :href="activeModal.repo" target="_blank" style="color:#60a5fa; text-decoration:none;" x-text="activeModal.repo"></a>
+            <a :href="activeModal.repo" target="_blank" class="modal-link" x-text="activeModal.repo"></a>
           </div>
         </div>
       </div>
@@ -345,42 +694,47 @@
   </div>
 
   <!-- ============================================================
-       Disclaimer & Ethics Modal
+       Guide Modal
        ============================================================ -->
-  <div 
-    class="modal-backdrop" 
-    x-show="showDisclaimer" 
-    x-transition.opacity
-    @click.self="showDisclaimer = false"
-  >
-    <div class="modal-content">
+  <div class="modal-backdrop" x-show="showHowToUse" x-transition.opacity @click.self="showHowToUse = false">
+    <div class="neu-raised modal-content">
       <div class="modal-header">
-        <h3 class="modal-title" x-text="t('disclaimer.title', 'Ethical Use & Legal Disclaimer')"></h3>
-        <button class="btn-close" @click="showDisclaimer = false">×</button>
+        <div>
+          <h3 class="modal-title" x-text="t('howToUse.title', 'How to Use OSINT Toolkit')"></h3>
+          <span class="modal-subtitle modal-subtitle--muted" x-text="t('howToUse.subtitle', 'Unified passive intelligence & strict verification guide')"></span>
+        </div>
+        <button class="neu-btn btn-close" @click="showHowToUse = false" aria-label="Close">×</button>
       </div>
-      <div class="modal-body">
-        <h4 x-text="t('disclaimer.ethicalTitle', 'Lawful & Ethical OSINT')"></h4>
-        <p x-text="t('disclaimer.ethicalText', 'This toolkit is designed solely for defensive cybersecurity and authorized research.')"></p>
-        
-        <h4 x-text="t('disclaimer.passiveTitle', 'Passive-Only Guarantee')"></h4>
-        <p x-text="t('disclaimer.passiveText', 'All integrated tools only query publicly available records. No target network is ever probed.')"></p>
-
-        <h4 x-text="t('disclaimer.privacyTitle', 'Privacy & Compliance')"></h4>
-        <p x-text="t('disclaimer.privacyText', 'Users must comply with all privacy regulations including India\'s DPDP Act 2023.')"></p>
+      <div class="modal-body modal-body--guide">
+        <div>
+          <h4 x-text="t('howToUse.step1Title', '1. Enter Any Target in Combined Search')"></h4>
+          <p x-text="t('howToUse.step1Text', 'Type an email, phone number, username, profile URL, domain, or IP address.')"></p>
+        </div>
+        <div>
+          <h4 x-text="t('howToUse.step2Title', '2. Concurrent Execution & Safe Pivots')"></h4>
+          <p x-text="t('howToUse.step2Text', 'Relevant passive tools run concurrently, with non-free email domains and IP PTR domains separated as safe pivots.')"></p>
+        </div>
+        <div>
+          <h4 x-text="t('howToUse.step3Title', '3. Strict Verified Mode')"></h4>
+          <p x-text="t('howToUse.step3Text', 'Low-confidence matches and conflicting profiles are suppressed automatically.')"></p>
+        </div>
+        <div>
+          <h4 x-text="t('howToUse.step4Title', '4. Files / Metadata & Multilingual Export')"></h4>
+          <p x-text="t('howToUse.step4Text', 'Use Files / Metadata for ExifTool and export any result to PDF or Word in English, Hindi, or Marathi.')"></p>
+        </div>
+        <div class="modal-code modal-code--muted" x-text="t('howToUse.passiveNotice', '100% passive queries against public registries only.')"></div>
       </div>
     </div>
   </div>
 
   <!-- ============================================================
-       App Footer
+       Footer (No border line)
        ============================================================ -->
   <footer class="app-footer">
     <div class="footer-container">
-      <div>
-        <span x-text="t('footer.copyright', 'OSINT Toolkit © 2026 • Localhost passive intelligence')"></span>
-      </div>
+      <span x-text="t('footer.copyright', 'OSINT Toolkit © 2026 • Localhost passive intelligence')"></span>
       <div class="footer-links">
-        <a href="#" class="footer-link" @click.prevent="showDisclaimer = true" x-text="t('footer.disclaimerLink', 'Disclaimer & Ethics')"></a>
+        <a href="#" class="footer-link" @click.prevent="showHowToUse = true" x-text="t('footer.howToUseLink', 'Guide')"></a>
         <a href="/api/health" class="footer-link" target="_blank" x-text="t('nav.health', 'Health API')"></a>
         <a href="/docs" class="footer-link" target="_blank" x-text="t('nav.docs', 'API Docs')"></a>
       </div>

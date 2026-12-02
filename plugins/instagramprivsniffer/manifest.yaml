@@ -1,0 +1,19 @@
+id: instagramprivsniffer
+name: InstagramPrivSniffer
+category: person
+categories: ["person"]
+input_type: username
+placeholder: "keyloggerluvr"
+logo: /static/logos/instagramprivsniffer.svg
+repo_url: https://github.com/obitouka/InstagramPrivSniffer
+license: MIT
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 30
+install_path: ../../tools_repo/instagramprivsniffer
+command: ["python", "tools_repo/instagramprivsniffer/main.py", "-n", "{input}"]
+description:
+  en: "Passively inspects Instagram profiles to detect private/public status and discover collaborated public posts or reels."
+  hi: "निजी/सार्वजनिक स्थिति का पता लगाने और सहयोगी सार्वजनिक पोस्ट या रील्स खोजने के लिए इंस्टाग्राम प्रोफ़ाइल की निष्क्रिय जांच करता है।"
+  mr: "खाजगी/सार्वजनिक स्थिती तपासण्यासाठी आणि सहयोगी सार्वजनिक पोस्ट किंवा रील्स शोधण्यासाठी इंस्टाग्राम प्रोफाईलची निष्क्रीय तपासणी करते."

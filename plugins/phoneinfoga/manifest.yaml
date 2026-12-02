@@ -1,0 +1,19 @@
+id: phoneinfoga
+name: Phone Recon
+category: phone
+categories: ["phone"]
+input_type: phone
+placeholder: "+14155552671"
+logo: phoneinfoga.svg
+repo_url: https://github.com/sundowndev/phoneinfoga
+license: GPL-3.0
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 30
+install_path: null
+command: ["python", "-c", "import sys, phonenumbers; print(sys.argv[1])", "{input}"]
+description:
+  en: Passive international phone number reconnaissance, carrier detection, line type, timezone, and public footprinting.
+  hi: अंतरराष्ट्रीय फोन नंबर, टेलीकॉम ऑपरेटर, लाइन प्रकार (मोबाइल/लैंडलाइन), समय क्षेत्र और सार्वजनिक निशानों की निष्क्रिय खोज।
+  mr: आंतरराष्ट्रीय फोन नंबर, टेलिकॉम ऑपरेटर, लाईन प्रकार (मोबाईल/लँडलाईन), टाईमझोन आणि सार्वजनिक नोंदींचा निष्क्रीय शोध.

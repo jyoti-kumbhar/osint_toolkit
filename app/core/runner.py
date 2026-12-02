@@ -83,11 +83,16 @@ async def execute_tool_process(
                 yield {"type": "error", "data": f"[!] Execution timed out after {timeout_seconds}s."}
                 break
 
+            if all(t.done() for t in reader_tasks):
+                await proc.wait()
+                break
+
             try:
                 item = await asyncio.wait_for(return_queue.get(), timeout=0.1)
                 yield item
             except asyncio.TimeoutError:
-                if proc.returncode is not None and return_queue.empty():
+                if all(t.done() for t in reader_tasks) or (proc.returncode is not None and return_queue.empty()):
+                    await proc.wait()
                     break
 
         await asyncio.gather(*reader_tasks, return_exceptions=True)

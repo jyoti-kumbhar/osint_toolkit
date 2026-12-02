@@ -1,0 +1,19 @@
+id: theharvester
+name: theHarvester
+category: domain
+categories: ["domain"]
+input_type: domain
+placeholder: example.com
+logo: theharvester.svg
+repo_url: https://github.com/laramies/theHarvester
+license: GPL-2.0
+passive: true
+requires_api_key: false
+requires_login: false
+timeout_seconds: 45
+install_path: null
+command: ["python", "-c", "import sys; sys.argv=['theHarvester', '-d', sys.argv[1], '-b', 'certspotter,hackertarget', '-l', '20']; from theHarvester.theHarvester import main; main()", "{input}"]
+description:
+  en: Gather subdomains, public emails, and virtual hosts from passive search engines and cert transparency logs.
+  hi: सार्वजनिक सर्च इंजन और प्रमाणपत्रों से सबडोमेन और ईमेल पतों का निष्क्रिय संकलन।
+  mr: सार्वजनिक शोध इंजिने आणि प्रमाणपत्रांमधून सबडोमेन आणि ईमेल पत्त्यांचे निष्क्रीय संकलन.
