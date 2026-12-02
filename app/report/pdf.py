@@ -25,7 +25,10 @@ def generate_pdf(request: ReportRequest) -> bytes:
         try:
             browser = p.chromium.launch(channel="msedge", headless=True)
         except Exception:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage"],
+            )
 
         page = browser.new_page()
         page.set_content(html_content, wait_until="networkidle")

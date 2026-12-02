@@ -1,0 +1,16 @@
+# Render Blueprint for OSINT Toolkit
+# Note: 'free' lets you test immediately at $0 (512 MB RAM, spins down when idle).
+# Upgrade to 'standard' (2 GB RAM) in Render Dashboard if Playwright PDF export hits memory limits.
+services:
+  - type: web
+    name: osint-toolkit
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: OSINT_AUTH_USER
+        value: admin
+      - key: OSINT_AUTH_PASS
+        generateValue: true

@@ -1,9 +1,12 @@
+import base64
 import json
+import os
 import re
+import secrets
 import time
 from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, HTTPException, Query, Response, UploadFile, File
+from fastapi import FastAPI, HTTPException, Query, Request, Response, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -28,14 +31,48 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Bind strictly to localhost / prevent external origins
+# Allow localhost by default, plus any Render/custom origins configured via environment
+_allowed_origins = ["http://127.0.0.1:8000", "http://localhost:8000"]
+_render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+if _render_url and _render_url not in _allowed_origins:
+    _allowed_origins.append(_render_url)
+for _origin in os.environ.get("CORS_ORIGINS", "").split(","):
+    _origin = _origin.strip().rstrip("/")
+    if _origin and _origin not in _allowed_origins:
+        _allowed_origins.append(_origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def optional_basic_auth(request: Request, call_next):
+    """Enforce HTTP Basic Auth on hosted deployments when OSINT_AUTH_USER/PASS are set."""
+    auth_user = os.environ.get("OSINT_AUTH_USER", "")
+    auth_pass = os.environ.get("OSINT_AUTH_PASS", "")
+    if not (auth_user and auth_pass) or request.url.path == "/api/health":
+        return await call_next(request)
+
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Basic "):
+        try:
+            decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
+            username, _, password = decoded.partition(":")
+            if secrets.compare_digest(username, auth_user) and secrets.compare_digest(password, auth_pass):
+                return await call_next(request)
+        except Exception:
+            pass
+
+    return Response(
+        status_code=401,
+        content="Authentication required",
+        headers={"WWW-Authenticate": 'Basic realm="OSINT Toolkit"'},
+    )
 
 # Mount static directory for UI, CSS, JS, fonts, and i18n JSONs
 if STATIC_DIR.exists():

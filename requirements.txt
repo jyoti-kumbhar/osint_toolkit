@@ -8,3 +8,23 @@ playwright>=1.42.0
 python-dateutil>=2.9.0
 dnspython>=2.6.0
 defusedxml>=0.7.1
+jinja2>=3.1.0
+python-multipart>=0.0.9
+
+# Integrated Plugin Dependencies
+ExifRead>=3.0.0
+pillow>=10.0.0
+holehe>=1.61
+httpx>=0.27.0
+trio>=0.25.0
+ipwhois>=1.2.0
+python-whois>=0.9.4
+phonenumbers>=8.13.0
+curl-cffi>=0.7.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+tld>=0.13
+termcolor>=2.4.0
+langdetect>=1.0.9
+lxml>=5.0.0
+galeodes>=0.7
